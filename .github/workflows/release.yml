@@ -1,0 +1,77 @@
+name: Build and Release Windows x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run xUnit tests
+        run: dotnet test MiniNecesse_LVT_v2026.sln -c Release --verbosity minimal
+
+      - name: Publish self-contained single-file win-x64 exe
+        run: >
+          dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -o dist/win-x64
+
+      - name: Package release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
+          New-Item -ItemType Directory -Force dist/release | Out-Null
+          $exeSrc = 'dist/win-x64/MiniNecesse.App.exe'
+          Copy-Item $exeSrc "dist/release/MiniNecesse-$tag-win-x64.exe" -Force
+
+          $zipStage = 'dist/zip_stage'
+          New-Item -ItemType Directory -Force $zipStage | Out-Null
+          Copy-Item $exeSrc "$zipStage/MiniNecesse.exe"
+          Copy-Item 'dist/win-x64/DataAssets' "$zipStage/DataAssets" -Recurse
+          Copy-Item 'README.md' "$zipStage/README.md"
+          Compress-Archive -Path "$zipStage/*" -DestinationPath "dist/release/MiniNecesse-$tag-win-x64-portable.zip" -Force
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
+          $notes = @"
+          ## MiniNecesse $tag — Windows x64 Standalone
+
+          - **MiniNecesse-$tag-win-x64.exe**: File `.exe` độc lập (self-contained .NET 8 `win-x64`), tải về chạy trực tiếp không cần cài sẵn .NET hay chép thêm `DataAssets`.
+          - **MiniNecesse-$tag-win-x64-portable.zip**: Bản nén đầy đủ gồm `MiniNecesse.exe`, thư mục `DataAssets/` và `README.md`.
+          "@
+          $notesFile = 'dist/release-notes.md'
+          Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/release/*.exe dist/release/*.zip --clobber
+            gh release edit $tag --title "MiniNecesse $tag (Windows x64)" --notes-file $notesFile
+          } else {
+            gh release create $tag dist/release/*.exe dist/release/*.zip --title "MiniNecesse $tag (Windows x64)" --notes-file $notesFile --target $env:GITHUB_SHA
+          }
