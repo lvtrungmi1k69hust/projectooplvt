@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using MiniNecesse.Core.AI;
 using MiniNecesse.Core.Crafting;
@@ -27,6 +28,7 @@ namespace MiniNecesse.Data;
 public sealed class JsonLevelLoader : ILevelLoader
 {
     private const string DEFAULT_ASSETS_FOLDER = "DataAssets";
+    private const string EMBEDDED_ASSETS_PREFIX = "MiniNecesse.Data.DataAssets.";
     private const string CONFIG_FILE_NAME = "config.json";
     private const string RECIPES_FILE_NAME = "recipes.json";
     private const string FOODS_FILE_NAME = "foods.json";
@@ -69,9 +71,110 @@ public sealed class JsonLevelLoader : ILevelLoader
     /// <param name="assetsDirectory">Optional custom directory override (primarily for automated tests).</param>
     public JsonLevelLoader(string? assetsDirectory = null)
     {
-        _assetsDirectory = string.IsNullOrWhiteSpace(assetsDirectory)
-            ? Path.Combine(AppContext.BaseDirectory, DEFAULT_ASSETS_FOLDER)
-            : assetsDirectory;
+        if (string.IsNullOrWhiteSpace(assetsDirectory))
+        {
+            string defaultDir = Path.Combine(AppContext.BaseDirectory, DEFAULT_ASSETS_FOLDER);
+            _assetsDirectory = EnsureBundledAssetsExist(defaultDir);
+        }
+        else
+        {
+            _assetsDirectory = assetsDirectory;
+        }
+    }
+
+    /// <summary>
+    /// Ensures bundled fallback <c>DataAssets/*.json</c> files exist in <paramref name="targetDirectory"/>
+    /// without overwriting any existing user-modified files (preserving OCP extensibility).
+    /// Falls back to <c>%LocalAppData%/MiniNecesse/DataAssets</c> if the target folder is read-only.
+    /// </summary>
+    public static string EnsureBundledAssetsExist(string targetDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(targetDirectory))
+        {
+            throw new ArgumentException("Target directory cannot be empty.", nameof(targetDirectory));
+        }
+
+        Assembly assembly = typeof(JsonLevelLoader).Assembly;
+        string[] resourceNames = assembly.GetManifestResourceNames();
+
+        if (TryMaterializeResources(assembly, resourceNames, targetDirectory))
+        {
+            return targetDirectory;
+        }
+
+        string fallbackDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MiniNecesse",
+            DEFAULT_ASSETS_FOLDER);
+        if (TryMaterializeResources(assembly, resourceNames, fallbackDir))
+        {
+            return fallbackDir;
+        }
+
+        return targetDirectory;
+    }
+
+    private static bool TryMaterializeResources(Assembly assembly, string[] resourceNames, string directory)
+    {
+        try
+        {
+            bool anyMissing = !Directory.Exists(directory);
+            if (!anyMissing)
+            {
+                for (int i = 0; i < resourceNames.Length; i++)
+                {
+                    string name = resourceNames[i];
+                    if (!name.StartsWith(EMBEDDED_ASSETS_PREFIX, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    string fileName = name[EMBEDDED_ASSETS_PREFIX.Length..];
+                    if (!File.Exists(Path.Combine(directory, fileName)))
+                    {
+                        anyMissing = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!anyMissing)
+            {
+                return true;
+            }
+
+            Directory.CreateDirectory(directory);
+            for (int i = 0; i < resourceNames.Length; i++)
+            {
+                string name = resourceNames[i];
+                if (!name.StartsWith(EMBEDDED_ASSETS_PREFIX, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string fileName = name[EMBEDDED_ASSETS_PREFIX.Length..];
+                string outputPath = Path.Combine(directory, fileName);
+                if (File.Exists(outputPath))
+                {
+                    continue;
+                }
+
+                using Stream? resourceStream = assembly.GetManifestResourceStream(name);
+                if (resourceStream is null)
+                {
+                    continue;
+                }
+
+                using var output = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                resourceStream.CopyTo(output);
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            return false;
+        }
     }
 
     /// <inheritdoc />

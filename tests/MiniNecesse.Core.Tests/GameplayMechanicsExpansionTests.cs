@@ -353,4 +353,51 @@ public sealed class GameplayMechanicsExpansionTests
         Assert.True(session.TryEquipArmorFromInventory("copper_helmet"));
         Assert.Contains("armor_equip", cues);
     }
+
+    [Fact]
+    public void JsonLevelLoader_EnsureBundledAssetsExist_MaterializesMissingJsonWithoutOverwritingEdits()
+    {
+        string tempAssetsDir = Path.Combine(Path.GetTempPath(), $"mininecesse_assets_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempAssetsDir);
+        try
+        {
+            string configPath = Path.Combine(tempAssetsDir, "config.json");
+            File.WriteAllText(
+                configPath,
+                """
+                {
+                  "fixedDeltaTime": 0.0166667,
+                  "tileSize": 32.0,
+                  "dayDurationSeconds": 75.0,
+                  "nightDurationSeconds": 45.0,
+                  "playerBaseHp": 120,
+                  "playerBaseSpeed": 165.0,
+                  "playerBaseDamage": 10,
+                  "inventorySlots": 20,
+                  "hotbarSlots": 9,
+                  "workbenchInteractRadius": 80.0
+                }
+                """);
+
+            string resolvedDir = JsonLevelLoader.EnsureBundledAssetsExist(tempAssetsDir);
+            Assert.Equal(tempAssetsDir, resolvedDir);
+
+            string[] jsonFiles = Directory.GetFiles(resolvedDir, "*.json");
+            Assert.Equal(16, jsonFiles.Length);
+
+            // Existing user-edited config.json must NOT be overwritten (OCP preserved).
+            var customLoader = new JsonLevelLoader(resolvedDir);
+            GameConfig loadedConfig = customLoader.LoadConfig();
+            Assert.Equal(120, loadedConfig.PlayerBaseHp);
+            Assert.Equal(75f, loadedConfig.DayDurationSeconds);
+            Assert.Equal(5, customLoader.GetAvailableIslandIds().Count);
+        }
+        finally
+        {
+            if (Directory.Exists(tempAssetsDir))
+            {
+                Directory.Delete(tempAssetsDir, recursive: true);
+            }
+        }
+    }
 }
