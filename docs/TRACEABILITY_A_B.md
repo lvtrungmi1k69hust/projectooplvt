@@ -2,7 +2,7 @@
 
 > **Dự án:** MiniNecesse — 2D Top-Down Survival Crafting Game (.NET 8 / C# / WinForms)  
 > **Solution:** `MiniNecesse_LVT_v2026.sln` (Single Source of Truth `A ↔ B`)  
-> **Trạng thái kiểm toán thực tế:** 0 Errors, 0 Warnings, **61/61 xUnit Tests PASS** (`dotnet test MiniNecesse_LVT_v2026.sln`), **0** tham chiếu WinForms/`System.Drawing` trong `MiniNecesse.Core` (144 file `.cs`), 0 Hardcoded Paths, 0 Empty `catch`.
+> **Trạng thái kiểm toán thực tế:** 0 Errors, 0 Warnings, **69/69 xUnit Tests PASS** (`dotnet test MiniNecesse_LVT_v2026.sln`), **0** tham chiếu WinForms/`System.Drawing` trong `MiniNecesse.Core` (138 file `.cs`), 0 Hardcoded Paths, 0 Empty `catch`.
 
 ---
 
@@ -11,7 +11,7 @@
 | STT | Tiêu chí MI4090 & Giai đoạn 2–3 | Trạng thái | Minh chứng cụ thể trong mã nguồn (File `.cs` / `.json`) |
 | :-: | :--- | :-: | :--- |
 | 1 | Kiến trúc 3 tầng tách biệt (`Core` – `Data` – `App`) & Solution chuẩn | ĐẠT | `MiniNecesse_LVT_v2026.sln` gồm `src/MiniNecesse.Core`, `src/MiniNecesse.Data`, `src/MiniNecesse.App`, `tests/MiniNecesse.Core.Tests`. |
-| 2 | Dependency Inversion (DIP): `MiniNecesse.Core` thuần C#, **0%** UI | ĐẠT | 144 file trong `src/MiniNecesse.Core/` dùng `readonly struct Vector2D` & `RectF`; quét regex `System\.Drawing|System\.Windows\.Forms` = **0**. |
+| 2 | Dependency Inversion (DIP): `MiniNecesse.Core` thuần C#, **0%** UI | ĐẠT | 138 file trong `src/MiniNecesse.Core/` dùng `readonly struct Vector2D` & `RectF`; quét regex `System\.Drawing|System\.Windows\.Forms` = **0**. |
 | 3 | Phân rã trách nhiệm SRP (> 50 lớp & bản ghi chuyên biệt) | ĐẠT | `GameSession` phối hợp với các coordinator chuyên trách: `FarmingSystem`, `LootTableRegistry`, `SettlementManager`, `HousingValidator`, `TutorialTracker`, `WeatherSystem`, `QuestSystem`, `ChunkManager`, `PathfindingCoordinator`, `PlayerBuffManager`. |
 | 4 | Interface Segregation (ISP) & tách biệt tải/sinh thế giới | ĐẠT | `ILevelLoader` giữ nguyên cho 5 đảo JSON; `ILevelGenerator` thêm mới cho Endless seed; `IDamageMitigationStrategy`, `IFoodBuffStrategy`, `IActorAIStrategy<T>`, `IAIStrategy`, `ISettlerStrategy`, `IHighScoreRepository` hỗ trợ lọc bucket. |
 | 5 | Đóng gói & Bất biến (Encapsulation & Invariants) | ĐẠT | `0 <= CurrentHp <= MaxHp`, `0 <= CurrentHunger <= MaxHunger`, `Score >= 0`, `0 <= Happiness <= 100`, `DifficultyDamageMitigationDecorator` bảo đảm Tutorial luôn nhận 0 sát thương kể cả đói & tấn công. |
@@ -24,8 +24,8 @@
 | 12 | GoF Structural: **Flyweight** & **Decorator** (mở rộng OCP) | ĐẠT | `TileDataFlyweightFactory`; `WeaponUpgradeDecorator` (+`FoodDamageBuffDecorator`); `DifficultyDamageMitigationDecorator : IDamageMitigationStrategy`. |
 | 13 | GoF Behavioral: **Strategy**, **State** & **Observer** | ĐẠT | `GameStateMachine`; `IAIStrategy` & `ISettlerStrategy`; `IFoodBuffStrategy`; `IDamageMitigationStrategy`; Observer events trên `GameSession`, `DayNightCycle`, `WeatherSystem`, `QuestSystem`, `TutorialTracker`. |
 | 14 | Dữ liệu ngoài JSON & Đường dẫn tương đối | ĐẠT | `DataAssets/`: `config.json`, `recipes.json` (38 công thức), `foods.json`, `crops.json`, `armor.json`, `loot_tables.json`, `settlers.json`, `endless_biomes.json`, `difficulties.json`, `tutorial_steps.json`, `quests.json`, `island_01..05.json`. |
-| 15 | Persistence & HighScore tương thích ngược, chịu lỗi | ĐẠT | `JsonSaveStorage.cs` lưu `GameStateDTO` đầy đủ (mode, seed, armor, farm plots, chests, settlers, weather, quests, tutorial step); `JsonHighScoreRepository.cs` lưu Top 10 mỗi `(Mode × Difficulty)`, đọc được file cũ thiếu trường mới và không crash khi JSON hỏng. |
-| 16 | Bộ kiểm thử tự động xUnit độc lập GUI | ĐẠT | `tests/MiniNecesse.Core.Tests/` (**61/61 tests PASS**): gồm `SurvivalAndFarmingTests`, `EquipmentLootAndChestTests`, `SettlementTests`, `EndlessWorldGenerationTests`, `DifficultyAndHighScoreTests`, `WeatherAndQuestTests`, cùng các suite gốc & tối ưu. |
+| 15 | Persistence & HighScore tương thích ngược, chịu lỗi | ĐẠT | `JsonSaveStorage.cs` lưu `GameStateDTO` đầy đủ (mode, seed, armor, farm plots, chests, settlers, weather, quests, tutorial step); `JsonHighScoreRepository.cs` lưu **40 bảng Top 10 riêng biệt (`2 Mode × 4 Độ khó × 5 Map`)**, đọc được file cũ thiếu trường mới và không crash khi JSON hỏng. |
+| 16 | Bộ kiểm thử tự động xUnit độc lập GUI | ĐẠT | `tests/MiniNecesse.Core.Tests/` (**69/69 tests PASS**): gồm `SurvivalAndFarmingTests`, `EquipmentLootAndChestTests`, `SettlementTests`, `EndlessWorldGenerationTests`, `DifficultyAndHighScoreTests`, `WeatherAndQuestTests`, cùng các suite gốc & tối ưu. |
 | 17 | Giao diện WinForms 60 FPS & GDI+ hiện đại | ĐẠT | `App/UI/UiTheme.cs`, `App/Views/LeaderboardCanvasControl.cs`, `App/Views/SegmentedTabControl.cs` (vẽ GDI+ AntiAlias, huy chương Top 3 vector, hover, highlight bản ghi mới, fade/slide timer Dispose chuẩn, **0** cấp phát trong `OnPaint`), đồng bộ `FrmMainMenu` & `FrmSettingsDialog`. |
 
 ---
