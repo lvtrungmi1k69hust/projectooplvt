@@ -89,6 +89,7 @@ public sealed class FrmGamePlay : Form
     private GameMode _activeMode;
     private Difficulty _activeDifficulty;
     private int _activeWorldSeed;
+    private string _activeEndlessBiomeId;
     private string _currentIslandId;
     private bool _highScoreRecordedForRun;
     private HighScoreEntry? _lastRecordedScore;
@@ -120,6 +121,7 @@ public sealed class FrmGamePlay : Form
         _activeMode = startingMode ?? settings.GameMode;
         _activeDifficulty = startingDifficulty ?? settings.Difficulty;
         _activeWorldSeed = worldSeed ?? settings.EndlessSeed;
+        _activeEndlessBiomeId = ExtractEndlessBiomeId(startingIslandId) ?? settings.EndlessBiomeId;
         _currentIslandId = startingIslandId;
         _inputAdapter = new WinFormsInputAdapter(settings.KeyBindings);
 
@@ -213,7 +215,7 @@ public sealed class FrmGamePlay : Form
         }
         else if (_activeMode == GameMode.Endless)
         {
-            InitializeNewEndlessSession(_activeWorldSeed);
+            InitializeNewEndlessSession(_activeWorldSeed, _activeEndlessBiomeId);
         }
         else
         {
@@ -323,13 +325,16 @@ public sealed class FrmGamePlay : Form
         }
     }
 
-    private void InitializeNewEndlessSession(int seed)
+    private void InitializeNewEndlessSession(int seed, string? biomeId = null)
     {
         try
         {
             _activeMode = GameMode.Endless;
             _activeWorldSeed = seed;
-            LoadedIslandPackage package = _levelGenerator.GenerateWorld(seed);
+            string resolvedBiome = string.IsNullOrWhiteSpace(biomeId) ? _activeEndlessBiomeId : biomeId.Trim();
+            _activeEndlessBiomeId = resolvedBiome;
+            var options = new EndlessWorldOptions(StartingBiomeId: resolvedBiome);
+            LoadedIslandPackage package = _levelGenerator.GenerateWorld(seed, options);
             BuildSessionFromPackage(package, seedStarterInventory: true);
         }
         catch (Exception ex)
@@ -348,13 +353,19 @@ public sealed class FrmGamePlay : Form
                                  dto.IslandId.StartsWith("ENDLESS_", StringComparison.OrdinalIgnoreCase);
             _activeMode = isEndlessSave ? GameMode.Endless : GameMode.Campaign;
             _activeWorldSeed = dto.WorldSeed;
+            string? savedBiome = isEndlessSave ? ExtractEndlessBiomeId(dto.IslandId) : null;
+            if (!string.IsNullOrWhiteSpace(savedBiome))
+            {
+                _activeEndlessBiomeId = savedBiome;
+            }
+
             if (Enum.TryParse(dto.Difficulty, ignoreCase: true, out Difficulty parsedDiff))
             {
                 _activeDifficulty = parsedDiff;
             }
 
             LoadedIslandPackage package = isEndlessSave
-                ? _levelGenerator.GenerateWorld(dto.WorldSeed)
+                ? _levelGenerator.GenerateWorld(dto.WorldSeed, savedBiome is null ? null : new EndlessWorldOptions(StartingBiomeId: savedBiome))
                 : _levelLoader.LoadIsland(dto.IslandId);
             BuildSessionFromPackage(package, seedStarterInventory: false);
             _session!.RestoreFromSnapshot(dto, _enemyFactory!);
@@ -369,6 +380,25 @@ public sealed class FrmGamePlay : Form
                 InitializeNewIslandSession(_currentIslandId);
             }
         }
+    }
+
+    private static string? ExtractEndlessBiomeId(string? mapOrIslandId)
+    {
+        if (string.IsNullOrWhiteSpace(mapOrIslandId))
+        {
+            return null;
+        }
+
+        string trimmed = mapOrIslandId.Trim().ToUpperInvariant();
+        return trimmed switch
+        {
+            "FOREST" or "ENDLESS_FOREST" => "Forest",
+            "DESERT" or "ENDLESS_DESERT" => "Desert",
+            "SWAMP" or "ENDLESS_SWAMP" => "Swamp",
+            "TUNDRA" or "ENDLESS_TUNDRA" => "Tundra",
+            "VOLCANO" or "ENDLESS_VOLCANO" => "Volcano",
+            _ => null
+        };
     }
 
     private void BuildSessionFromPackage(LoadedIslandPackage package, bool seedStarterInventory)
@@ -884,7 +914,7 @@ public sealed class FrmGamePlay : Form
 
             _highScoreRecordedForRun = true;
             _btnSaveHighScore.Enabled = false;
-            using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, entry);
+            using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, entry, _currentIslandId);
             dialog.ShowDialog(this);
         }
         catch (SaveCorruptedException ex)
@@ -897,7 +927,7 @@ public sealed class FrmGamePlay : Form
     {
         GameMode mode = _session?.GameMode ?? _activeMode;
         Difficulty diff = _session?.Difficulty ?? _activeDifficulty;
-        using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, _lastRecordedScore);
+        using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, _lastRecordedScore, _currentIslandId);
         dialog.ShowDialog(this);
     }
 
@@ -913,7 +943,7 @@ public sealed class FrmGamePlay : Form
     {
         if (_activeMode == GameMode.Endless)
         {
-            InitializeNewEndlessSession(_activeWorldSeed);
+            InitializeNewEndlessSession(_activeWorldSeed, _activeEndlessBiomeId);
         }
         else
         {

@@ -6,7 +6,7 @@ namespace MiniNecesse.Core.Interfaces;
 
 /// <summary>
 /// Persistence abstraction (DIP) for reading and updating Top 10 high-score leaderboards
-/// isolated per (<see cref="GameMode"/> × <see cref="Difficulty"/>) bucket.
+/// isolated per (<see cref="GameMode"/> × <see cref="Difficulty"/> × Map) bucket.
 /// </summary>
 public interface IHighScoreRepository
 {
@@ -16,7 +16,10 @@ public interface IHighScoreRepository
     /// <summary>Loads the Top 10 high-score entries strictly matching (<paramref name="mode"/>, <paramref name="difficulty"/>).</summary>
     IReadOnlyList<HighScoreEntry> LoadTopScores(GameMode mode, Difficulty difficulty);
 
-    /// <summary>Records a new score entry, trims its (Mode, Difficulty) bucket to Top 10, and persists safely.</summary>
+    /// <summary>Loads the Top 10 high-score entries strictly matching (<paramref name="mode"/>, <paramref name="difficulty"/>, <paramref name="mapId"/>).</summary>
+    IReadOnlyList<HighScoreEntry> LoadTopScores(GameMode mode, Difficulty difficulty, string mapId);
+
+    /// <summary>Records a new score entry, trims its (Mode, Difficulty, Map) bucket to Top 10, and persists safely.</summary>
     void RecordScore(HighScoreEntry entry);
 
     /// <summary>Clears all persisted high-score records.</summary>

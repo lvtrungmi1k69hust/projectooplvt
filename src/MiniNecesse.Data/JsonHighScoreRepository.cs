@@ -93,6 +93,62 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
     }
 
     /// <inheritdoc />
+    public IReadOnlyList<HighScoreEntry> LoadTopScores(GameMode mode, Difficulty difficulty, string mapId)
+    {
+        string targetMode = mode.ToString();
+        string targetDifficulty = difficulty.ToString();
+        string targetMapKey = NormalizeMapKey(targetMode, mapId);
+        List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+        if (all.Count == 0)
+        {
+            return Array.Empty<HighScoreEntry>();
+        }
+
+        var bucket = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+        for (int i = 0; i < all.Count; i++)
+        {
+            HighScoreEntry e = all[i];
+            if (string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(NormalizeMapKey(e.Mode, e.IslandId), targetMapKey, StringComparison.OrdinalIgnoreCase))
+            {
+                bucket.Add(e);
+            }
+        }
+
+        bucket.Sort(CompareEntries);
+        if (bucket.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
+        {
+            bucket.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, bucket.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+        }
+
+        return bucket.AsReadOnly();
+    }
+
+    /// <summary>
+    /// Normalizes a map or island identifier into one of the 10 canonical leaderboard map keys
+    /// (<c>ISLAND_01..05</c> for Campaign; <c>ENDLESS_FOREST..ENDLESS_VOLCANO</c> for Endless).
+    /// </summary>
+    public static string NormalizeMapKey(string mode, string? islandId)
+    {
+        string trimmed = string.IsNullOrWhiteSpace(islandId) ? string.Empty : islandId.Trim().ToUpperInvariant();
+        if (string.Equals(mode, "Endless", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed switch
+            {
+                "FOREST" or "ENDLESS_FOREST" => "ENDLESS_FOREST",
+                "DESERT" or "ENDLESS_DESERT" => "ENDLESS_DESERT",
+                "SWAMP" or "ENDLESS_SWAMP" => "ENDLESS_SWAMP",
+                "TUNDRA" or "ENDLESS_TUNDRA" => "ENDLESS_TUNDRA",
+                "VOLCANO" or "ENDLESS_VOLCANO" => "ENDLESS_VOLCANO",
+                _ => "ENDLESS_FOREST"
+            };
+        }
+
+        return string.IsNullOrEmpty(trimmed) ? "ISLAND_01" : trimmed;
+    }
+
+    /// <inheritdoc />
     public void RecordScore(HighScoreEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -159,11 +215,12 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
 
     private static IReadOnlyList<HighScoreEntry> NormalizeAndTrimPerBucket(List<HighScoreEntry> allEntries)
     {
-        var buckets = new Dictionary<(string Mode, string Difficulty), List<HighScoreEntry>>();
+        var buckets = new Dictionary<(string Mode, string Difficulty, string MapKey), List<HighScoreEntry>>();
         for (int i = 0; i < allEntries.Count; i++)
         {
             HighScoreEntry e = NormalizeEntry(allEntries[i]);
-            var key = (e.Mode.ToUpperInvariant(), e.Difficulty.ToUpperInvariant());
+            string mapKey = NormalizeMapKey(e.Mode, e.IslandId);
+            var key = (e.Mode.ToUpperInvariant(), e.Difficulty.ToUpperInvariant(), mapKey);
             if (!buckets.TryGetValue(key, out List<HighScoreEntry>? list))
             {
                 list = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET + 1);

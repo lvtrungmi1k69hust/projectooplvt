@@ -12,4 +12,5 @@ public sealed record EndlessWorldOptions(
     float TileSize = 32f,
     int SafeSpawnRadiusTiles = 8,
     float ResourceDensity = 0.032f,
-    EndlessBiomeCatalog? BiomeCatalog = null);
+    EndlessBiomeCatalog? BiomeCatalog = null,
+    string? StartingBiomeId = null);

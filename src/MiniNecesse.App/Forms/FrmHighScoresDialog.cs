@@ -9,21 +9,26 @@ using MiniNecesse.Core.Enums;
 using MiniNecesse.Core.Exceptions;
 using MiniNecesse.Core.Interfaces;
 using MiniNecesse.Core.Rules;
+using MiniNecesse.Data;
 
 namespace MiniNecesse.App.Forms;
 
 /// <summary>
-/// Modern, dark-minimalist GDI+ leaderboard dialog presenting Top 10 high scores
-/// isolated per (<see cref="GameMode"/> × <see cref="Difficulty"/>) bucket.
+/// Modern, dark-minimalist GDI+ leaderboard dialog presenting 40 isolated Top-10 high-score leaderboards:
+/// 2 World Modes (Campaign / Endless) × 4 Difficulties (Tutorial / Easy / Normal / Hard) × 5 Maps.
 /// Features DPI-responsive layout, vector Top-3 medals, hover &amp; record highlights,
-/// smooth entrance transition, and full keyboard navigation (←/→, ↑/↓/Tab, Esc).
+/// smooth entrance transition, and full keyboard navigation (←/→, ↑/↓/Tab, 1–5, Esc).
 /// </summary>
 public sealed class FrmHighScoresDialog : Form
 {
     private const float OPEN_ANIMATION_MS = 140f;
 
     private static readonly GameMode[] MODES = { GameMode.Campaign, GameMode.Endless };
-    private static readonly Difficulty[] DIFFICULTIES = { Difficulty.Tutorial, Difficulty.Normal, Difficulty.Hard };
+    private static readonly Difficulty[] DIFFICULTIES = { Difficulty.Tutorial, Difficulty.Easy, Difficulty.Normal, Difficulty.Hard };
+    private static readonly string[] CAMPAIGN_MAP_IDS = { "ISLAND_01", "ISLAND_02", "ISLAND_03", "ISLAND_04", "ISLAND_05" };
+    private static readonly string[] CAMPAIGN_MAP_LABELS = { "1. Forest", "2. Copper", "3. Swamp", "4. Snow", "5. Citadel" };
+    private static readonly string[] ENDLESS_MAP_IDS = { "ENDLESS_FOREST", "ENDLESS_DESERT", "ENDLESS_SWAMP", "ENDLESS_TUNDRA", "ENDLESS_VOLCANO" };
+    private static readonly string[] ENDLESS_MAP_LABELS = { "1. Forest", "2. Desert", "3. Swamp", "4. Tundra", "5. Volcano" };
 
     private readonly IHighScoreRepository _repository;
     private readonly HighScoreEntry? _highlightedEntry;
@@ -33,8 +38,10 @@ public sealed class FrmHighScoresDialog : Form
     private readonly Label _lblSubtitle;
     private readonly Label _lblModeCaption;
     private readonly Label _lblDiffCaption;
+    private readonly Label _lblMapCaption;
     private readonly SegmentedTabControl _modeTabs;
     private readonly SegmentedTabControl _diffTabs;
+    private readonly SegmentedTabControl _mapTabs;
     private readonly LeaderboardCanvasControl _leaderboardCanvas;
     private readonly Label _lblKeyboardHint;
     private readonly Button _btnClose;
@@ -42,6 +49,7 @@ public sealed class FrmHighScoresDialog : Form
 
     private readonly Stopwatch _animStopwatch = new();
     private bool _layoutReady;
+    private bool _suppressFilterReload;
     private bool _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="FrmHighScoresDialog"/> class.</summary>
@@ -49,14 +57,15 @@ public sealed class FrmHighScoresDialog : Form
         IHighScoreRepository highScoreRepository,
         GameMode initialMode = GameMode.Campaign,
         Difficulty initialDifficulty = Difficulty.Normal,
-        HighScoreEntry? highlightedEntry = null)
+        HighScoreEntry? highlightedEntry = null,
+        string? initialMapId = null)
     {
         ArgumentNullException.ThrowIfNull(highScoreRepository);
         _repository = highScoreRepository;
         _highlightedEntry = highlightedEntry;
 
         SuspendLayout();
-        Text = "MiniNecesse — Leaderboard";
+        Text = "MiniNecesse — Leaderboard (40 Buckets)";
         AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.CenterParent;
@@ -80,7 +89,7 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblSubtitle = new Label
         {
-            Text = "Scores are tracked independently per World Mode and Difficulty.",
+            Text = "40 independent Top-10 rankings (2 Modes × 4 Difficulties × 5 Maps).",
             AutoSize = false,
             UseMnemonic = false,
             Height = 24,
@@ -102,7 +111,17 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblDiffCaption = new Label
         {
-            Text = "DIFFICULTY",
+            Text = "DIFFICULTY (4 LEVELS)",
+            AutoSize = false,
+            Height = 18,
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8f, FontStyle.Bold),
+            ForeColor = UiTheme.TextMuted,
+            BackColor = UiTheme.BackgroundPrimary
+        };
+
+        _lblMapCaption = new Label
+        {
+            Text = "MAP / ISLAND (5 MAPS)",
             AutoSize = false,
             Height = 18,
             Font = CreateOwnedFont(UiTheme.FontFamily, 8f, FontStyle.Bold),
@@ -115,8 +134,13 @@ public sealed class FrmHighScoresDialog : Form
         _modeTabs.SelectedIndex = initialMode == GameMode.Endless ? 1 : 0;
 
         _diffTabs = new SegmentedTabControl();
-        _diffTabs.SetOptions("Tutorial", "Normal", "Hard");
+        _diffTabs.SetOptions("Tutorial", "Easy", "Normal", "Hard");
         _diffTabs.SelectedIndex = ResolveDifficultyTabIndex(initialDifficulty);
+
+        _mapTabs = new SegmentedTabControl();
+        _mapTabs.SetOptions(initialMode == GameMode.Endless ? ENDLESS_MAP_LABELS : CAMPAIGN_MAP_LABELS);
+        string? resolvedMapId = !string.IsNullOrWhiteSpace(initialMapId) ? initialMapId : highlightedEntry?.IslandId;
+        _mapTabs.SelectedIndex = ResolveMapTabIndex(initialMode, resolvedMapId);
 
         _leaderboardCanvas = new LeaderboardCanvasControl
         {
@@ -125,7 +149,7 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblKeyboardHint = new Label
         {
-            Text = "[← / →] Difficulty   •   [↑ / ↓ or Tab] World Mode   •   [Esc] Close",
+            Text = "[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [Esc] Close",
             AutoSize = false,
             Height = 24,
             Font = CreateOwnedFont(UiTheme.FontFamily, 8.75f),
@@ -153,8 +177,10 @@ public sealed class FrmHighScoresDialog : Form
             _lblSubtitle,
             _lblModeCaption,
             _lblDiffCaption,
+            _lblMapCaption,
             _modeTabs,
             _diffTabs,
+            _mapTabs,
             _leaderboardCanvas,
             _lblKeyboardHint,
             _btnClose
@@ -162,8 +188,8 @@ public sealed class FrmHighScoresDialog : Form
 
         _animTimer = new System.Windows.Forms.Timer { Interval = 16 };
         SubscribeEvents();
-        ClientSize = new Size(820, 640);
-        MinimumSize = new Size(680, 560);
+        ClientSize = new Size(880, 700);
+        MinimumSize = new Size(740, 620);
         _layoutReady = true;
         LayoutControls();
         ResumeLayout(false);
@@ -200,6 +226,26 @@ public sealed class FrmHighScoresDialog : Form
             case Keys.Tab:
                 _modeTabs.SelectNext();
                 return true;
+            case Keys.D1:
+            case Keys.NumPad1:
+                _mapTabs.SelectedIndex = 0;
+                return true;
+            case Keys.D2:
+            case Keys.NumPad2:
+                _mapTabs.SelectedIndex = 1;
+                return true;
+            case Keys.D3:
+            case Keys.NumPad3:
+                _mapTabs.SelectedIndex = 2;
+                return true;
+            case Keys.D4:
+            case Keys.NumPad4:
+                _mapTabs.SelectedIndex = 3;
+                return true;
+            case Keys.D5:
+            case Keys.NumPad5:
+                _mapTabs.SelectedIndex = 4;
+                return true;
             case Keys.Escape:
                 Close();
                 return true;
@@ -235,21 +281,48 @@ public sealed class FrmHighScoresDialog : Form
 
     private void SubscribeEvents()
     {
-        _modeTabs.SelectedIndexChanged += HandleFilterChanged;
+        _modeTabs.SelectedIndexChanged += HandleModeChanged;
         _diffTabs.SelectedIndexChanged += HandleFilterChanged;
+        _mapTabs.SelectedIndexChanged += HandleFilterChanged;
         _btnClose.Click += HandleCloseClick;
         _animTimer.Tick += HandleAnimTick;
     }
 
     private void UnsubscribeEvents()
     {
-        _modeTabs.SelectedIndexChanged -= HandleFilterChanged;
+        _modeTabs.SelectedIndexChanged -= HandleModeChanged;
         _diffTabs.SelectedIndexChanged -= HandleFilterChanged;
+        _mapTabs.SelectedIndexChanged -= HandleFilterChanged;
         _btnClose.Click -= HandleCloseClick;
         _animTimer.Tick -= HandleAnimTick;
     }
 
-    private void HandleFilterChanged(object? sender, EventArgs e) => ReloadActiveBucket();
+    private void HandleModeChanged(object? sender, EventArgs e)
+    {
+        GameMode mode = MODES[Math.Clamp(_modeTabs.SelectedIndex, 0, MODES.Length - 1)];
+        _suppressFilterReload = true;
+        try
+        {
+            int preservedMapIdx = Math.Clamp(_mapTabs.SelectedIndex, 0, 4);
+            _mapTabs.SetOptions(mode == GameMode.Endless ? ENDLESS_MAP_LABELS : CAMPAIGN_MAP_LABELS);
+            _mapTabs.SelectedIndex = preservedMapIdx;
+        }
+        finally
+        {
+            _suppressFilterReload = false;
+        }
+
+        ReloadActiveBucket();
+    }
+
+    private void HandleFilterChanged(object? sender, EventArgs e)
+    {
+        if (!_suppressFilterReload)
+        {
+            ReloadActiveBucket();
+        }
+    }
+
     private void HandleCloseClick(object? sender, EventArgs e) => Close();
 
     private void HandleAnimTick(object? sender, EventArgs e)
@@ -279,9 +352,9 @@ public sealed class FrmHighScoresDialog : Form
         _lblSubtitle.SetBounds(pad, _lblTitle.Bottom + 2, contentW, 24);
 
         int filtersTop = _lblSubtitle.Bottom + UiTheme.SectionGap;
-        int modeWidth = Math.Max(190, (int)(contentW * 0.36f));
+        int modeWidth = Math.Max(180, (int)(contentW * 0.28f));
         int gap = 16;
-        int diffWidth = Math.Max(220, contentW - modeWidth - gap);
+        int diffWidth = Math.Max(260, contentW - modeWidth - gap);
 
         _lblModeCaption.SetBounds(pad, filtersTop, modeWidth, 18);
         _lblDiffCaption.SetBounds(pad + modeWidth + gap, filtersTop, diffWidth, 18);
@@ -289,11 +362,15 @@ public sealed class FrmHighScoresDialog : Form
         _modeTabs.SetBounds(pad, _lblModeCaption.Bottom + 4, modeWidth, 36);
         _diffTabs.SetBounds(pad + modeWidth + gap, _lblDiffCaption.Bottom + 4, diffWidth, 36);
 
+        int mapFiltersTop = _modeTabs.Bottom + 10;
+        _lblMapCaption.SetBounds(pad, mapFiltersTop, contentW, 18);
+        _mapTabs.SetBounds(pad, _lblMapCaption.Bottom + 4, contentW, 36);
+
         int footerTop = pad + contentH - 36;
         _btnClose.SetBounds(pad + contentW - _btnClose.Width, footerTop, _btnClose.Width, 34);
         _lblKeyboardHint.SetBounds(pad, footerTop + 5, Math.Max(120, _btnClose.Left - pad - 12), 24);
 
-        int canvasTop = _modeTabs.Bottom + UiTheme.SectionGap;
+        int canvasTop = _mapTabs.Bottom + UiTheme.SectionGap;
         int canvasHeight = Math.Max(180, footerTop - canvasTop - UiTheme.SectionGap);
         _leaderboardCanvas.SetBounds(pad, canvasTop, contentW, canvasHeight);
     }
@@ -302,16 +379,24 @@ public sealed class FrmHighScoresDialog : Form
     {
         GameMode mode = MODES[Math.Clamp(_modeTabs.SelectedIndex, 0, MODES.Length - 1)];
         Difficulty diff = DIFFICULTIES[Math.Clamp(_diffTabs.SelectedIndex, 0, DIFFICULTIES.Length - 1)];
+        int mapIdx = Math.Clamp(_mapTabs.SelectedIndex, 0, 4);
+        string activeMapId = mode == GameMode.Endless ? ENDLESS_MAP_IDS[mapIdx] : CAMPAIGN_MAP_IDS[mapIdx];
+        string activeMapLabel = mode == GameMode.Endless ? ENDLESS_MAP_LABELS[mapIdx] : CAMPAIGN_MAP_LABELS[mapIdx];
+
+        _lblMapCaption.Text = mode == GameMode.Endless
+            ? "ENDLESS BIOME MAP (5 MAPS — 40 TOTAL LEADERBOARDS)"
+            : "CAMPAIGN ISLAND (5 MAPS — 40 TOTAL LEADERBOARDS)";
+
         _lblSubtitle.Text = diff == Difficulty.Tutorial
-            ? $"Showing {mode} • {diff} scores (kept separate from Normal & Hard runs)."
-            : $"Showing Top 10 survivors for {mode} • {diff}.";
+            ? $"Bucket [{mode} • {diff} • {activeMapLabel}] — Tutorial runs tracked separately."
+            : $"Showing Top 10 survivors for [{mode} • {diff} • {activeMapLabel}].";
 
         try
         {
-            IReadOnlyList<HighScoreEntry> entries = _repository.LoadTopScores(mode, diff);
+            IReadOnlyList<HighScoreEntry> entries = _repository.LoadTopScores(mode, diff, activeMapId);
             string emptyMsg = diff == Difficulty.Tutorial
-                ? "Complete a Tutorial run to record an onboarding practice score."
-                : $"Complete a {mode} ({diff}) run to claim rank #1!";
+                ? $"Complete a Tutorial run on {activeMapLabel} ({mode}) to record a score."
+                : $"Complete a {mode} ({diff}) run on {activeMapLabel} to claim rank #1!";
             _leaderboardCanvas.SetEntries(entries, _highlightedEntry, emptyMsg);
         }
         catch (SaveCorruptedException)
@@ -332,8 +417,29 @@ public sealed class FrmHighScoresDialog : Form
         return difficulty switch
         {
             Difficulty.Tutorial => 0,
-            Difficulty.Hard => 2,
-            _ => 1
+            Difficulty.Easy => 1,
+            Difficulty.Hard => 3,
+            _ => 2
         };
+    }
+
+    private static int ResolveMapTabIndex(GameMode mode, string? mapId)
+    {
+        if (string.IsNullOrWhiteSpace(mapId))
+        {
+            return 0;
+        }
+
+        string normalized = JsonHighScoreRepository.NormalizeMapKey(mode.ToString(), mapId);
+        string[] list = mode == GameMode.Endless ? ENDLESS_MAP_IDS : CAMPAIGN_MAP_IDS;
+        for (int i = 0; i < list.Length; i++)
+        {
+            if (string.Equals(list[i], normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return 0;
     }
 }

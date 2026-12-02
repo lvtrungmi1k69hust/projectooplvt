@@ -25,6 +25,9 @@ public sealed class AppSettings
     /// <summary>Gets or sets the world generation seed used for Endless mode.</summary>
     public int EndlessSeed { get; set; } = 202601;
 
+    /// <summary>Gets or sets the starting biome/map identifier used for Endless mode.</summary>
+    public string EndlessBiomeId { get; set; } = "Forest";
+
     /// <summary>Gets or sets the selected gameplay difficulty.</summary>
     public Difficulty Difficulty { get; set; } = Difficulty.Normal;
 
@@ -67,6 +70,7 @@ public sealed class AppSettings
                     ? parsedMode
                     : GameMode.Campaign,
                 EndlessSeed = dto.EndlessSeed,
+                EndlessBiomeId = string.IsNullOrWhiteSpace(dto.EndlessBiomeId) ? "Forest" : dto.EndlessBiomeId.Trim(),
                 Difficulty = Enum.TryParse(dto.Difficulty, ignoreCase: true, out Difficulty parsedDiff)
                     ? parsedDiff
                     : Difficulty.Normal,
@@ -100,6 +104,7 @@ public sealed class AppSettings
         {
             GameMode = GameMode.ToString(),
             EndlessSeed = EndlessSeed,
+            EndlessBiomeId = string.IsNullOrWhiteSpace(EndlessBiomeId) ? "Forest" : EndlessBiomeId.Trim(),
             Difficulty = Difficulty.ToString(),
             IsMuted = IsMuted,
             Volume = Math.Clamp(Volume, 0, 100),
@@ -124,6 +129,7 @@ public sealed class AppSettings
     {
         public string GameMode { get; set; } = "Campaign";
         public int EndlessSeed { get; set; } = 202601;
+        public string EndlessBiomeId { get; set; } = "Forest";
         public string Difficulty { get; set; } = "Normal";
         public bool IsMuted { get; set; }
         public int Volume { get; set; } = 80;

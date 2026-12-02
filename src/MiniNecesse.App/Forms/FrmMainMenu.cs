@@ -7,12 +7,15 @@ using MiniNecesse.App.Settings;
 using MiniNecesse.App.UI;
 using MiniNecesse.Core.Enums;
 using MiniNecesse.Core.Interfaces;
+using MiniNecesse.Core.World;
+using MiniNecesse.Data;
 
 namespace MiniNecesse.App.Forms;
 
 /// <summary>
-/// Main Menu presentation screen providing independent World Mode (Campaign / Endless Seed)
-/// and Difficulty (Tutorial / Normal / Hard) selection, Continue (Slot 1), High Scores, Settings, and Exit via Constructor DI.
+/// Main Menu presentation screen providing independent World Mode (Campaign / Endless),
+/// 4-level Difficulty (Tutorial / Easy / Normal / Hard), 5-map selection in both modes,
+/// Continue (Slot 1), 40-bucket High Scores, Settings, and Exit via Constructor DI.
 /// </summary>
 public sealed class FrmMainMenu : Form
 {
@@ -27,8 +30,11 @@ public sealed class FrmMainMenu : Form
     private readonly ComboBox _cmbDifficulty;
     private readonly Label _lblWorldOption;
     private readonly ComboBox _cmbIslandSelector;
+    private readonly ComboBox _cmbEndlessBiome;
+    private readonly Label _lblEndlessSeed;
     private readonly TextBox _txtEndlessSeed;
     private readonly Button _btnRandomSeed;
+    private readonly Label _lblModeHint;
     private readonly Button _btnNewGame;
     private readonly Button _btnContinue;
     private readonly Button _btnHighScores;
@@ -60,39 +66,40 @@ public sealed class FrmMainMenu : Form
         _gameplayLauncher = gameplayLauncher;
 
         Text = "MiniNecesse — 2D Top-Down Survival Crafting";
-        Size = new Size(560, 620);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(560, 650);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         BackColor = UiTheme.BackgroundPrimary;
         ForeColor = UiTheme.TextPrimary;
-        Font = CreateOwnedFont(UiTheme.FontFamily, 10.5f);
+        Font = CreateOwnedFont(UiTheme.FontFamily, 10f);
 
         Controls.Add(new Label
         {
             Text = "MININECESSE",
-            Location = new Point(0, 24),
-            Size = new Size(544, 44),
+            Location = new Point(16, 18),
+            Size = new Size(528, 48),
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = CreateOwnedFont(UiTheme.FontFamily, 26f, FontStyle.Bold),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 24f, FontStyle.Bold),
             ForeColor = UiTheme.AccentGold
         });
 
         Controls.Add(new Label
         {
-            Text = "2D Top-Down Survival • Campaign & Endless • Island Bosses",
-            Location = new Point(0, 72),
-            Size = new Size(544, 24),
+            Text = "2D Survival  •  Campaign & Endless (5 Maps)  •  Bosses",
+            Location = new Point(16, 68),
+            Size = new Size(528, 24),
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = CreateOwnedFont(UiTheme.FontFamily, 9.8f, FontStyle.Italic),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 9.0f, FontStyle.Italic),
             ForeColor = UiTheme.TextMuted
         });
 
         Controls.Add(new Label
         {
             Text = "World Mode:",
-            Location = new Point(110, 110),
-            Size = new Size(146, 22),
+            Location = new Point(96, 108),
+            Size = new Size(176, 22),
             Font = CreateOwnedFont(UiTheme.FontFamily, 9.5f, FontStyle.Bold),
             ForeColor = UiTheme.TextSecondary
         });
@@ -100,16 +107,16 @@ public sealed class FrmMainMenu : Form
         Controls.Add(new Label
         {
             Text = "Difficulty:",
-            Location = new Point(268, 110),
-            Size = new Size(146, 22),
+            Location = new Point(288, 108),
+            Size = new Size(176, 22),
             Font = CreateOwnedFont(UiTheme.FontFamily, 9.5f, FontStyle.Bold),
             ForeColor = UiTheme.TextSecondary
         });
 
         _cmbGameMode = new ComboBox
         {
-            Location = new Point(110, 134),
-            Size = new Size(146, 30),
+            Location = new Point(96, 132),
+            Size = new Size(176, 30),
             DropDownStyle = ComboBoxStyle.DropDownList,
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
@@ -120,13 +127,13 @@ public sealed class FrmMainMenu : Form
 
         _cmbDifficulty = new ComboBox
         {
-            Location = new Point(268, 134),
-            Size = new Size(146, 30),
+            Location = new Point(288, 132),
+            Size = new Size(176, 30),
             DropDownStyle = ComboBoxStyle.DropDownList,
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
         };
-        _cmbDifficulty.Items.AddRange(new object[] { Difficulty.Tutorial, Difficulty.Normal, Difficulty.Hard });
+        _cmbDifficulty.Items.AddRange(new object[] { Difficulty.Tutorial, Difficulty.Easy, Difficulty.Normal, Difficulty.Hard });
         _cmbDifficulty.SelectedItem = _cmbDifficulty.Items.Contains(_settings.Difficulty)
             ? _settings.Difficulty
             : Difficulty.Normal;
@@ -134,9 +141,9 @@ public sealed class FrmMainMenu : Form
 
         _lblWorldOption = new Label
         {
-            Text = "Starting Island:",
-            Location = new Point(110, 174),
-            AutoSize = true,
+            Text = "Starting Island (Campaign):",
+            Location = new Point(96, 174),
+            Size = new Size(368, 22),
             Font = CreateOwnedFont(UiTheme.FontFamily, 9.5f, FontStyle.Bold),
             ForeColor = UiTheme.TextSecondary
         };
@@ -144,18 +151,50 @@ public sealed class FrmMainMenu : Form
 
         _cmbIslandSelector = new ComboBox
         {
-            Location = new Point(110, 198),
-            Size = new Size(304, 30),
+            Location = new Point(96, 198),
+            Size = new Size(368, 30),
             DropDownStyle = ComboBoxStyle.DropDownList,
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
         };
         Controls.Add(_cmbIslandSelector);
 
+        _cmbEndlessBiome = new ComboBox
+        {
+            Location = new Point(96, 198),
+            Size = new Size(368, 30),
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            BackColor = UiTheme.SurfaceInput,
+            ForeColor = UiTheme.TextPrimary,
+            Visible = false
+        };
+        Controls.Add(_cmbEndlessBiome);
+
+        _lblModeHint = new Label
+        {
+            Text = "5 Campaign Islands (3–5 days each) with unique Waves & Auto-Boss.",
+            Location = new Point(96, 238),
+            Size = new Size(368, 46),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.8f, FontStyle.Italic),
+            ForeColor = UiTheme.TextMuted
+        };
+        Controls.Add(_lblModeHint);
+
+        _lblEndlessSeed = new Label
+        {
+            Text = "World Seed:",
+            Location = new Point(96, 236),
+            Size = new Size(368, 22),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 9.0f, FontStyle.Bold),
+            ForeColor = UiTheme.TextSecondary,
+            Visible = false
+        };
+        Controls.Add(_lblEndlessSeed);
+
         _txtEndlessSeed = new TextBox
         {
-            Location = new Point(110, 198),
-            Size = new Size(218, 30),
+            Location = new Point(96, 258),
+            Size = new Size(272, 30),
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary,
             Text = _settings.EndlessSeed.ToString(),
@@ -166,8 +205,8 @@ public sealed class FrmMainMenu : Form
         _btnRandomSeed = new Button
         {
             Text = "Random",
-            Location = new Point(334, 197),
-            Size = new Size(80, 30),
+            Location = new Point(374, 257),
+            Size = new Size(90, 30),
             FlatStyle = FlatStyle.Flat,
             BackColor = UiTheme.ButtonNeutral,
             ForeColor = UiTheme.TextPrimary,
@@ -177,18 +216,18 @@ public sealed class FrmMainMenu : Form
         };
         Controls.Add(_btnRandomSeed);
 
-        _btnNewGame = CreateMenuButton("Play New Game", 248, UiTheme.AccentGreen);
-        _btnContinue = CreateMenuButton("Continue (Load Save Slot 1)", 302, UiTheme.AccentBlue);
-        _btnHighScores = CreateMenuButton("High Scores (Top 10)", 356, UiTheme.AccentGoldDark);
-        _btnSettings = CreateMenuButton("Settings (Audio, Difficulty & Chunks)", 410, UiTheme.ButtonNeutral);
-        _btnExit = CreateMenuButton("Exit", 464, UiTheme.ButtonDanger);
+        _btnNewGame = CreateMenuButton("Play New Game", 306, UiTheme.AccentGreen);
+        _btnContinue = CreateMenuButton("Continue (Load Save Slot 1)", 360, UiTheme.AccentBlue);
+        _btnHighScores = CreateMenuButton("High Scores (Top 10)", 414, UiTheme.AccentGoldDark);
+        _btnSettings = CreateMenuButton("Settings (Audio, Difficulty & Chunks)", 468, UiTheme.ButtonNeutral);
+        _btnExit = CreateMenuButton("Exit", 522, UiTheme.ButtonDanger);
 
         _lblStatus = new Label
         {
-            Location = new Point(20, 524),
-            Size = new Size(504, 28),
+            Location = new Point(20, 580),
+            Size = new Size(520, 52),
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = CreateOwnedFont(UiTheme.FontFamily, 9f),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.8f),
             ForeColor = UiTheme.TextMuted
         };
 
@@ -198,6 +237,7 @@ public sealed class FrmMainMenu : Form
         });
 
         LoadAvailableIslands();
+        LoadAvailableEndlessBiomes();
         ApplyModeVisibility();
         RefreshContinueButtonState();
         SubscribeEvents();
@@ -214,6 +254,8 @@ public sealed class FrmMainMenu : Form
     {
         _cmbGameMode.SelectedIndexChanged += HandleModeOrDifficultyChanged;
         _cmbDifficulty.SelectedIndexChanged += HandleModeOrDifficultyChanged;
+        _cmbIslandSelector.SelectedIndexChanged += HandleMapChanged;
+        _cmbEndlessBiome.SelectedIndexChanged += HandleMapChanged;
         _btnRandomSeed.Click += HandleRandomSeedClick;
         _btnNewGame.Click += HandleNewGameClick;
         _btnContinue.Click += HandleContinueClick;
@@ -226,6 +268,8 @@ public sealed class FrmMainMenu : Form
     {
         _cmbGameMode.SelectedIndexChanged -= HandleModeOrDifficultyChanged;
         _cmbDifficulty.SelectedIndexChanged -= HandleModeOrDifficultyChanged;
+        _cmbIslandSelector.SelectedIndexChanged -= HandleMapChanged;
+        _cmbEndlessBiome.SelectedIndexChanged -= HandleMapChanged;
         _btnRandomSeed.Click -= HandleRandomSeedClick;
         _btnNewGame.Click -= HandleNewGameClick;
         _btnContinue.Click -= HandleContinueClick;
@@ -240,7 +284,17 @@ public sealed class FrmMainMenu : Form
         _cmbIslandSelector.Items.Clear();
         for (int i = 0; i < islandIds.Count; i++)
         {
-            _cmbIslandSelector.Items.Add(islandIds[i]);
+            string id = islandIds[i];
+            string label = id.ToUpperInvariant() switch
+            {
+                "ISLAND_01" => "ISLAND_01 — Greenwood Isle (Forest)",
+                "ISLAND_02" => "ISLAND_02 — Copper Hills (Rocky)",
+                "ISLAND_03" => "ISLAND_03 — Murkwood Mire (Swamp)",
+                "ISLAND_04" => "ISLAND_04 — Frostpeak (Snowlands)",
+                "ISLAND_05" => "ISLAND_05 — Shadow Citadel (Dark)",
+                _ => id
+            };
+            _cmbIslandSelector.Items.Add(new MapOption(id, label));
         }
 
         if (_cmbIslandSelector.Items.Count > 0)
@@ -249,11 +303,46 @@ public sealed class FrmMainMenu : Form
         }
     }
 
+    private void LoadAvailableEndlessBiomes()
+    {
+        EndlessBiomeCatalog catalog = _levelLoader is JsonLevelLoader jsonLoader
+            ? jsonLoader.LoadEndlessBiomeCatalog()
+            : EndlessBiomeCatalog.CreateDefault();
+
+        _cmbEndlessBiome.Items.Clear();
+        int selectedIdx = 0;
+        for (int i = 0; i < catalog.Biomes.Count; i++)
+        {
+            EndlessBiomeProfile b = catalog.Biomes[i];
+            _cmbEndlessBiome.Items.Add(new MapOption(b.BiomeId, $"{b.BiomeId} — {b.DisplayName} (Boss: {b.BossType})"));
+            if (string.Equals(b.BiomeId, _settings.EndlessBiomeId, StringComparison.OrdinalIgnoreCase))
+            {
+                selectedIdx = i;
+            }
+        }
+
+        if (_cmbEndlessBiome.Items.Count > 0)
+        {
+            _cmbEndlessBiome.SelectedIndex = selectedIdx;
+        }
+    }
+
     private GameMode SelectedMode =>
         _cmbGameMode.SelectedItem is GameMode mode ? mode : GameMode.Campaign;
 
     private Difficulty SelectedDifficulty =>
         _cmbDifficulty.SelectedItem is Difficulty diff ? diff : Difficulty.Normal;
+
+    private string SelectedCampaignIslandId =>
+        _cmbIslandSelector.SelectedItem is MapOption opt ? opt.Id : "ISLAND_01";
+
+    private string SelectedEndlessBiomeId =>
+        _cmbEndlessBiome.SelectedItem is MapOption opt ? opt.Id : "Forest";
+
+    private string SelectedMapId =>
+        SelectedMode == GameMode.Endless
+            ? $"ENDLESS_{SelectedEndlessBiomeId.ToUpperInvariant()}"
+            : SelectedCampaignIslandId;
 
     private int ParseSelectedSeed()
     {
@@ -285,8 +374,11 @@ public sealed class FrmMainMenu : Form
     private void ApplyModeVisibility()
     {
         bool endless = SelectedMode == GameMode.Endless;
-        _lblWorldOption.Text = endless ? "Endless World Seed:" : "Starting Island (Campaign):";
+        _lblWorldOption.Text = endless ? "Starting Endless Map / Biome (5 Maps):" : "Starting Island (Campaign — 5 Maps):";
         _cmbIslandSelector.Visible = !endless;
+        _cmbEndlessBiome.Visible = endless;
+        _lblModeHint.Visible = !endless;
+        _lblEndlessSeed.Visible = endless;
         _txtEndlessSeed.Visible = endless;
         _btnRandomSeed.Visible = endless;
     }
@@ -296,6 +388,16 @@ public sealed class FrmMainMenu : Form
         _settings.GameMode = SelectedMode;
         _settings.Difficulty = SelectedDifficulty;
         ApplyModeVisibility();
+        RefreshContinueButtonState();
+    }
+
+    private void HandleMapChanged(object? sender, EventArgs e)
+    {
+        if (SelectedMode == GameMode.Endless)
+        {
+            _settings.EndlessBiomeId = SelectedEndlessBiomeId;
+        }
+
         RefreshContinueButtonState();
     }
 
@@ -310,7 +412,8 @@ public sealed class FrmMainMenu : Form
     {
         bool hasSave = _saveStorage.Exists(1);
         _btnContinue.Enabled = hasSave;
-        _lblStatus.Text = $"Mode: {SelectedMode} | Difficulty: {SelectedDifficulty} | View: {_settings.ViewDistanceChunks} ch | Save 1: {(hasSave ? "Available" : "Empty")}";
+        string mapLabel = SelectedMode == GameMode.Endless ? SelectedEndlessBiomeId : SelectedCampaignIslandId;
+        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}";
     }
 
     private void HandleNewGameClick(object? sender, EventArgs e)
@@ -321,15 +424,15 @@ public sealed class FrmMainMenu : Form
         _settings.GameMode = mode;
         _settings.Difficulty = difficulty;
         _settings.EndlessSeed = seed;
+        _settings.EndlessBiomeId = SelectedEndlessBiomeId;
         _settings.Save();
 
-        string selectedIsland = _cmbIslandSelector.SelectedItem?.ToString() ?? "ISLAND_01";
-        LaunchGameplay(mode, difficulty, selectedIsland, seed, loadSavedSlot: false);
+        LaunchGameplay(mode, difficulty, SelectedMapId, seed, loadSavedSlot: false);
     }
 
     private void HandleContinueClick(object? sender, EventArgs e)
     {
-        LaunchGameplay(SelectedMode, SelectedDifficulty, "ISLAND_01", _settings.EndlessSeed, loadSavedSlot: true);
+        LaunchGameplay(SelectedMode, SelectedDifficulty, SelectedMapId, _settings.EndlessSeed, loadSavedSlot: true);
     }
 
     private void LaunchGameplay(GameMode mode, Difficulty difficulty, string islandId, int worldSeed, bool loadSavedSlot)
@@ -360,7 +463,11 @@ public sealed class FrmMainMenu : Form
 
     private void HandleHighScoresClick(object? sender, EventArgs e)
     {
-        using var dialog = new FrmHighScoresDialog(_highScoreRepository, SelectedMode, SelectedDifficulty);
+        using var dialog = new FrmHighScoresDialog(
+            _highScoreRepository,
+            SelectedMode,
+            SelectedDifficulty,
+            initialMapId: SelectedMapId);
         dialog.ShowDialog(this);
     }
 
@@ -407,13 +514,18 @@ public sealed class FrmMainMenu : Form
         return new Button
         {
             Text = text,
-            Location = new Point(110, topY),
-            Size = new Size(304, 42),
+            Location = new Point(96, topY),
+            Size = new Size(368, 42),
             FlatStyle = FlatStyle.Flat,
             BackColor = backColor,
             ForeColor = Color.White,
-            Font = CreateOwnedFont("Segoe UI", 10.5f, FontStyle.Bold),
+            Font = CreateOwnedFont("Segoe UI", 10f, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
+    }
+
+    private sealed record MapOption(string Id, string DisplayLabel)
+    {
+        public override string ToString() => DisplayLabel;
     }
 }

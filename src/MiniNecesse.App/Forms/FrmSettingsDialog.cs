@@ -70,7 +70,7 @@ public sealed class FrmSettingsDialog : Form
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
         };
-        _cmbDifficulty.Items.AddRange(new object[] { Difficulty.Tutorial, Difficulty.Normal, Difficulty.Hard });
+        _cmbDifficulty.Items.AddRange(new object[] { Difficulty.Tutorial, Difficulty.Easy, Difficulty.Normal, Difficulty.Hard });
         _cmbDifficulty.SelectedItem = _cmbDifficulty.Items.Contains(_settings.Difficulty)
             ? _settings.Difficulty
             : Difficulty.Normal;

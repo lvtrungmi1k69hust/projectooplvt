@@ -256,6 +256,180 @@ public sealed class DifficultyAndHighScoreTests
         }
     }
 
+    [Fact]
+    public void Difficulty_Easy_ScalesDamageEnemyHpAndRaidBetweenTutorialAndNormal()
+    {
+        var catalog = MiniNecesse.Core.Rules.DifficultyCatalog.CreateDefault();
+        var tutorial = catalog.GetProfile(Difficulty.Tutorial);
+        var easy = catalog.GetProfile(Difficulty.Easy);
+        var normal = catalog.GetProfile(Difficulty.Normal);
+
+        Assert.Equal(0.85f, easy.DamageTakenMultiplier);
+        Assert.Equal(0.75f, easy.EnemyDamageMultiplier);
+        Assert.Equal(0.80f, easy.EnemyHpMultiplier);
+        Assert.Equal(0.75f, easy.RaidIntensity);
+        Assert.False(easy.EnableTutorialGuide);
+        Assert.False(easy.PreventPlayerDeath);
+
+        var tutorialPlayer = new MiniNecesse.Core.Entities.Player("p_tut", new MiniNecesse.Core.Math.Vector2D(0f, 0f));
+        tutorialPlayer.SetDamageMitigationStrategy(new MiniNecesse.Core.Rules.DifficultyDamageMitigationDecorator(
+            MiniNecesse.Core.Rules.FlatDefenseMitigationStrategy.Instance, tutorial));
+        tutorialPlayer.TakeDamage(20);
+        Assert.Equal(tutorialPlayer.MaxHp, tutorialPlayer.CurrentHp);
+
+        var easyPlayer = new MiniNecesse.Core.Entities.Player("p_easy", new MiniNecesse.Core.Math.Vector2D(0f, 0f));
+        easyPlayer.SetDamageMitigationStrategy(new MiniNecesse.Core.Rules.DifficultyDamageMitigationDecorator(
+            MiniNecesse.Core.Rules.FlatDefenseMitigationStrategy.Instance, easy));
+        easyPlayer.TakeDamage(20);
+        Assert.Equal(17, easyPlayer.MaxHp - easyPlayer.CurrentHp);
+
+        var normalPlayer = new MiniNecesse.Core.Entities.Player("p_norm", new MiniNecesse.Core.Math.Vector2D(0f, 0f));
+        normalPlayer.SetDamageMitigationStrategy(new MiniNecesse.Core.Rules.DifficultyDamageMitigationDecorator(
+            MiniNecesse.Core.Rules.FlatDefenseMitigationStrategy.Instance, normal));
+        normalPlayer.TakeDamage(20);
+        Assert.Equal(20, normalPlayer.MaxHp - normalPlayer.CurrentHp);
+
+        var enemyFactory = MiniNecesse.Core.Patterns.Factory.EnemyFactory.CreateDefault();
+        var easySlime = enemyFactory.CreateEnemy("Slime", MiniNecesse.Core.Math.Vector2D.Zero, Difficulty.Easy);
+        var normalSlime = enemyFactory.CreateEnemy("Slime", MiniNecesse.Core.Math.Vector2D.Zero, Difficulty.Normal);
+        Assert.True(easySlime.MaxHp < normalSlime.MaxHp);
+        Assert.True(easySlime.AttackDamage < normalSlime.AttackDamage);
+
+        var level = new MiniNecesse.Core.Entities.IslandLevel(
+            "ISLAND_01",
+            "Easy Raid Test",
+            "Forest",
+            "KingSlime",
+            32,
+            32,
+            16,
+            16,
+            32f,
+            (_, _) => MiniNecesse.Core.Enums.TileType.Grass);
+        var waves = new[]
+        {
+            new MiniNecesse.Core.AI.WaveDefinition(1, new[] { new MiniNecesse.Core.AI.WaveSpawnEntry("Slime", 4) })
+        };
+        var spawnTestPlayer = new MiniNecesse.Core.Entities.Player("spawn_test", level.PlayerSpawnWorldPosition);
+        var easySpawner = new MiniNecesse.Core.AI.RaidWaveSpawner(
+            level,
+            Difficulty.Easy,
+            waves,
+            (a, pos, d) => enemyFactory.CreateEnemy(a, pos, d),
+            minSafeRadius: 64f,
+            seed: 42,
+            difficultyProfile: easy);
+        var normalSpawner = new MiniNecesse.Core.AI.RaidWaveSpawner(
+            level,
+            Difficulty.Normal,
+            waves,
+            (a, pos, d) => enemyFactory.CreateEnemy(a, pos, d),
+            minSafeRadius: 64f,
+            seed: 42,
+            difficultyProfile: normal);
+
+        var easySpawned = new List<MiniNecesse.Core.Entities.Enemy>();
+        var normalSpawned = new List<MiniNecesse.Core.Entities.Enemy>();
+        Assert.Equal(3, easySpawner.SpawnNextWave(spawnTestPlayer, easySpawned));
+        Assert.Equal(4, normalSpawner.SpawnNextWave(spawnTestPlayer, normalSpawned));
+    }
+
+    [Fact]
+    public void HighScoreRepository_IsolatesAll40BucketsAcrossModeDifficultyAndFiveMaps()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"mininecesse_hs40_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        string filePath = Path.Combine(tempDir, "highscores.json");
+
+        try
+        {
+            var repo = new MiniNecesse.Data.JsonHighScoreRepository(filePath);
+            Difficulty[] difficulties = { Difficulty.Tutorial, Difficulty.Easy, Difficulty.Normal, Difficulty.Hard };
+            string[] campaignMaps = { "ISLAND_01", "ISLAND_02", "ISLAND_03", "ISLAND_04", "ISLAND_05" };
+            string[] endlessMaps = { "ENDLESS_FOREST", "ENDLESS_DESERT", "ENDLESS_SWAMP", "ENDLESS_TUNDRA", "ENDLESS_VOLCANO" };
+
+            int bucketSeq = 0;
+            foreach (Difficulty diff in difficulties)
+            {
+                foreach (string map in campaignMaps)
+                {
+                    bucketSeq++;
+                    repo.RecordScore(new HighScoreEntry(
+                        $"P_C_{diff}_{map}",
+                        1000 + bucketSeq,
+                        map,
+                        diff.ToString(),
+                        DateTime.UtcNow,
+                        "Campaign",
+                        60 + bucketSeq));
+                }
+
+                foreach (string map in endlessMaps)
+                {
+                    bucketSeq++;
+                    repo.RecordScore(new HighScoreEntry(
+                        $"P_E_{diff}_{map}",
+                        2000 + bucketSeq,
+                        map,
+                        diff.ToString(),
+                        DateTime.UtcNow,
+                        "Endless",
+                        90 + bucketSeq));
+                }
+            }
+
+            Assert.Equal(40, bucketSeq);
+
+            // Add 12 extra entries to a single bucket (Campaign, Easy, ISLAND_03) to verify independent Top-10 trim
+            for (int i = 1; i <= 12; i++)
+            {
+                repo.RecordScore(new HighScoreEntry(
+                    $"Burst_{i:D2}",
+                    3000 + i * 10,
+                    "ISLAND_03",
+                    Difficulty.Easy.ToString(),
+                    DateTime.UtcNow.AddSeconds(i),
+                    "Campaign",
+                    120));
+            }
+
+            foreach (Difficulty diff in difficulties)
+            {
+                foreach (string map in campaignMaps)
+                {
+                    IReadOnlyList<HighScoreEntry> bucket = repo.LoadTopScores(GameMode.Campaign, diff, map);
+                    if (diff == Difficulty.Easy && map == "ISLAND_03")
+                    {
+                        Assert.Equal(10, bucket.Count);
+                        Assert.Equal("Burst_12", bucket[0].PlayerName);
+                        Assert.Equal(3120, bucket[0].Score);
+                    }
+                    else
+                    {
+                        HighScoreEntry single = Assert.Single(bucket);
+                        Assert.Equal($"P_C_{diff}_{map}", single.PlayerName);
+                        Assert.Equal(map, single.IslandId);
+                    }
+                }
+
+                foreach (string map in endlessMaps)
+                {
+                    IReadOnlyList<HighScoreEntry> bucket = repo.LoadTopScores(GameMode.Endless, diff, map);
+                    HighScoreEntry single = Assert.Single(bucket);
+                    Assert.Equal($"P_E_{diff}_{map}", single.PlayerName);
+                    Assert.Equal(map, single.IslandId);
+                }
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
     private static int FindSlotIndex(Inventory inv, string itemId)
     {
         for (int i = 0; i < inv.Capacity; i++)

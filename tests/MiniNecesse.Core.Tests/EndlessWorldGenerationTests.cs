@@ -216,6 +216,32 @@ public sealed class EndlessWorldGenerationTests
             pkg2.Level.GetTile(benchCol, benchRow).TileType);
     }
 
+    [Fact]
+    public void EndlessGenerator_StartingBiomeSelection_AppliesDistinctTerrainBossAndCanonicalMapId()
+    {
+        var generator = new SeededEndlessLevelGenerator(EndlessBiomeCatalog.CreateDefault());
+        var expectedBiomes = new (string BiomeId, string CanonicalMapId, MiniNecesse.Core.Enums.TileType PrimaryTile, string BossType)[]
+        {
+            ("Forest", "ENDLESS_FOREST", MiniNecesse.Core.Enums.TileType.Grass, "ForestGuardian"),
+            ("Desert", "ENDLESS_DESERT", MiniNecesse.Core.Enums.TileType.Sand, "KingSlime"),
+            ("Swamp", "ENDLESS_SWAMP", MiniNecesse.Core.Enums.TileType.Swamp, "SwampWitch"),
+            ("Tundra", "ENDLESS_TUNDRA", MiniNecesse.Core.Enums.TileType.Snow, "CryoGolem"),
+            ("Volcano", "ENDLESS_VOLCANO", MiniNecesse.Core.Enums.TileType.DarkStone, "ShadowLord")
+        };
+
+        foreach ((string biomeId, string canonicalMapId, MiniNecesse.Core.Enums.TileType primaryTile, string bossType) in expectedBiomes)
+        {
+            LoadedIslandPackage pkg = generator.GenerateWorld(12345, new EndlessWorldOptions(StartingBiomeId: biomeId));
+
+            Assert.Equal(canonicalMapId, pkg.Level.IslandId);
+            Assert.Equal(biomeId, pkg.Level.Biome, ignoreCase: true);
+            Assert.Equal(bossType, pkg.Boss.BossType);
+            Assert.Equal(bossType, pkg.Level.BossType);
+            Assert.Equal(primaryTile, pkg.Level.GetTile(pkg.Level.SpawnCol, pkg.Level.SpawnRow).TileType);
+            Assert.Contains(pkg.Waves[0].Entries, _ => true);
+        }
+    }
+
     private sealed class LocalSaveStorage : ISaveStorage
     {
         private readonly Dictionary<int, GameStateDTO> _slots = new();

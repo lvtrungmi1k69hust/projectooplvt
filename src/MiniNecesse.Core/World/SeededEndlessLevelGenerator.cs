@@ -41,17 +41,18 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         _defaultCatalog = defaultCatalog ?? EndlessBiomeCatalog.CreateDefault();
     }
 
+    private const int STARTING_BIOME_RADIUS_TILES = 48;
+
     /// <summary>
     /// Deterministically resolves the biome at world tile (<paramref name="col"/>, <paramref name="row"/>) for <paramref name="seed"/>.
     /// </summary>
     public EndlessBiomeProfile GetBiomeAtTile(int col, int row, int seed, EndlessWorldOptions? options = null)
     {
         EndlessBiomeCatalog catalog = options?.BiomeCatalog ?? _defaultCatalog;
-        float rawTemp = DeterministicNoise.Fbm(col * 0.011f, row * 0.011f, seed + 131, octaves: 3);
-        float rawMoist = DeterministicNoise.Fbm(col * 0.011f, row * 0.011f, seed + 487, octaves: 3);
-        float temp = DeterministicNoise.ContrastStretch(rawTemp, 2.35f);
-        float moist = DeterministicNoise.ContrastStretch(rawMoist, 2.35f);
-        return catalog.ResolveBiome(temp, moist);
+        EndlessBiomeProfile? startingBiome = TryFindBiome(catalog, options?.StartingBiomeId);
+        int width = options?.Width ?? 384;
+        int height = options?.Height ?? 384;
+        return ResolveBiomeForTile(col, row, width / 2, height / 2, seed, catalog, startingBiome);
     }
 
     /// <inheritdoc />
@@ -59,6 +60,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
     {
         EndlessWorldOptions opts = ValidateOptions(options ?? new EndlessWorldOptions());
         EndlessBiomeCatalog catalog = opts.BiomeCatalog ?? _defaultCatalog;
+        EndlessBiomeProfile? startingBiome = TryFindBiome(catalog, opts.StartingBiomeId);
 
         int width = opts.Width;
         int height = opts.Height;
@@ -77,13 +79,21 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         }
 
         TileType TerrainGenerator(int col, int row) =>
-            ComputeTileType(col, row, width, height, spawnCol, spawnRow, opts.SafeSpawnRadiusTiles, seed, catalog, roadTiles, wellTiles, footprintTiles);
+            ComputeTileType(col, row, width, height, spawnCol, spawnRow, opts.SafeSpawnRadiusTiles, seed, catalog, startingBiome, roadTiles, wellTiles, footprintTiles);
 
-        string worldBossType = PickEndlessBoss(seed, catalog);
+        string worldBossType = startingBiome?.BossType ?? PickEndlessBoss(seed, catalog);
+        string islandId = startingBiome is not null
+            ? $"ENDLESS_{startingBiome.BiomeId.ToUpperInvariant()}"
+            : $"ENDLESS_{seed}";
+        string levelName = startingBiome is not null
+            ? $"Endless — {startingBiome.DisplayName} (Seed {seed})"
+            : $"Endless Realm (Seed {seed})";
+        string biomeName = startingBiome?.BiomeId ?? "MultiBiome";
+
         var level = new IslandLevel(
-            islandId: $"ENDLESS_{seed}",
-            name: $"Endless Realm (Seed {seed})",
-            biome: "MultiBiome",
+            islandId: islandId,
+            name: levelName,
+            biome: biomeName,
             bossType: worldBossType,
             width: width,
             height: height,
@@ -94,7 +104,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
             chunkSize: opts.ChunkSize,
             lazyChunkLoading: true);
 
-        IReadOnlyList<WaveDefinition> waves = BuildEndlessWaves(seed, catalog);
+        IReadOnlyList<WaveDefinition> waves = BuildEndlessWaves(seed, catalog, startingBiome);
         BossConfiguration bossConfig = BuildEndlessBossConfig(worldBossType);
 
         return new LoadedIslandPackage(
@@ -104,7 +114,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
             bossConfig,
             seed,
             chunkResourceGenerator: (coord, output) =>
-                GenerateChunkResources(level, coord, seed, opts, catalog, villages, footprintTiles, output),
+                GenerateChunkResources(level, coord, seed, opts, catalog, startingBiome, villages, footprintTiles, output),
             chunkStructureGenerator: (coord, output) =>
                 GenerateChunkStructures(level, coord, villages, output),
             chunkAnimalGenerator: (coord, output) =>
@@ -137,6 +147,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         int safeRadius,
         int seed,
         EndlessBiomeCatalog catalog,
+        EndlessBiomeProfile? startingBiome,
         HashSet<GridPoint> roadTiles,
         HashSet<GridPoint> wellTiles,
         HashSet<GridPoint> footprintTiles)
@@ -150,14 +161,14 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         var pt = new GridPoint(col, row);
         if (wellTiles.Contains(pt)) return TileType.Water;
         if (roadTiles.Contains(pt)) return TileType.Stone;
-        if (footprintTiles.Contains(pt)) return TileType.Grass;
+        if (footprintTiles.Contains(pt)) return startingBiome?.PrimaryTile ?? TileType.Grass;
 
         int dx = col - spawnCol;
         int dy = row - spawnRow;
         int distSq = (dx * dx) + (dy * dy);
         if (distSq <= safeRadius * safeRadius)
         {
-            return TileType.Grass;
+            return startingBiome?.PrimaryTile ?? TileType.Grass;
         }
 
         // Continental edge mask so world boundaries ease into sandy shores and ocean.
@@ -169,11 +180,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
 
         if (elev <= 0.08f) return TileType.Water;
 
-        float rawTemp = DeterministicNoise.Fbm(col * 0.011f, row * 0.011f, seed + 131, octaves: 3);
-        float rawMoist = DeterministicNoise.Fbm(col * 0.011f, row * 0.011f, seed + 487, octaves: 3);
-        float temp = DeterministicNoise.ContrastStretch(rawTemp, 2.35f);
-        float moist = DeterministicNoise.ContrastStretch(rawMoist, 2.35f);
-        EndlessBiomeProfile biome = catalog.ResolveBiome(temp, moist);
+        EndlessBiomeProfile biome = ResolveBiomeForTile(col, row, spawnCol, spawnRow, seed, catalog, startingBiome);
 
         if (elev <= 0.16f) return biome.ShoreTile;
 
@@ -198,6 +205,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         int seed,
         EndlessWorldOptions opts,
         EndlessBiomeCatalog catalog,
+        EndlessBiomeProfile? startingBiome,
         IReadOnlyList<VillageSite> villages,
         HashSet<GridPoint> footprintTiles,
         List<ResourceSpawnPoint> output)
@@ -247,7 +255,7 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
 
                 if (rng.NextDouble() < opts.ResourceDensity)
                 {
-                    EndlessBiomeProfile biome = ResolveBiomeFast(col, row, seed, catalog);
+                    EndlessBiomeProfile biome = ResolveBiomeForTile(col, row, level.SpawnCol, level.SpawnRow, seed, catalog, startingBiome);
                     ResourceType chosen = biome.PickWeightedResource(rng);
                     output.Add(new ResourceSpawnPoint(chosen, col, row));
                     MarkSpacing(col, row, occupied);
@@ -490,9 +498,23 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
             EnrageThresholdRatio: 0.45f);
     }
 
-    private static IReadOnlyList<WaveDefinition> BuildEndlessWaves(int seed, EndlessBiomeCatalog catalog)
+    private static IReadOnlyList<WaveDefinition> BuildEndlessWaves(
+        int seed,
+        EndlessBiomeCatalog catalog,
+        EndlessBiomeProfile? startingBiome)
     {
         var archetypePool = new List<string>();
+        if (startingBiome is not null)
+        {
+            for (int e = 0; e < startingBiome.EnemyArchetypes.Count; e++)
+            {
+                if (!archetypePool.Contains(startingBiome.EnemyArchetypes[e]))
+                {
+                    archetypePool.Add(startingBiome.EnemyArchetypes[e]);
+                }
+            }
+        }
+
         for (int b = 0; b < catalog.Biomes.Count; b++)
         {
             IReadOnlyList<string> list = catalog.Biomes[b].EnemyArchetypes;
@@ -514,8 +536,10 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         var waves = new List<WaveDefinition>(ENDLESS_WAVE_COUNT);
         for (int waveNum = 1; waveNum <= ENDLESS_WAVE_COUNT; waveNum++)
         {
-            string primary = archetypePool[(waveNum + rng.Next(archetypePool.Count)) % archetypePool.Count];
-            string secondary = archetypePool[(waveNum + 2) % archetypePool.Count];
+            bool useStartingPool = startingBiome is not null && waveNum <= 3 && startingBiome.EnemyArchetypes.Count > 0;
+            IReadOnlyList<string> sourcePool = useStartingPool ? startingBiome!.EnemyArchetypes : archetypePool;
+            string primary = sourcePool[(waveNum + rng.Next(sourcePool.Count)) % sourcePool.Count];
+            string secondary = sourcePool[(waveNum + 1) % sourcePool.Count];
             int primaryCount = 3 + waveNum;
             int secondaryCount = global::System.Math.Max(1, waveNum / 2);
 
@@ -532,6 +556,47 @@ public sealed class SeededEndlessLevelGenerator : ILevelGenerator
         }
 
         return waves.AsReadOnly();
+    }
+
+    private static EndlessBiomeProfile? TryFindBiome(EndlessBiomeCatalog catalog, string? biomeId)
+    {
+        if (string.IsNullOrWhiteSpace(biomeId))
+        {
+            return null;
+        }
+
+        string trimmed = biomeId.Trim();
+        for (int i = 0; i < catalog.Biomes.Count; i++)
+        {
+            if (string.Equals(catalog.Biomes[i].BiomeId, trimmed, StringComparison.OrdinalIgnoreCase))
+            {
+                return catalog.Biomes[i];
+            }
+        }
+
+        return null;
+    }
+
+    private static EndlessBiomeProfile ResolveBiomeForTile(
+        int col,
+        int row,
+        int spawnCol,
+        int spawnRow,
+        int seed,
+        EndlessBiomeCatalog catalog,
+        EndlessBiomeProfile? startingBiome)
+    {
+        if (startingBiome is not null)
+        {
+            int dx = col - spawnCol;
+            int dy = row - spawnRow;
+            if ((dx * dx) + (dy * dy) <= STARTING_BIOME_RADIUS_TILES * STARTING_BIOME_RADIUS_TILES)
+            {
+                return startingBiome;
+            }
+        }
+
+        return ResolveBiomeFast(col, row, seed, catalog);
     }
 
     private static EndlessBiomeProfile ResolveBiomeFast(int col, int row, int seed, EndlessBiomeCatalog catalog)
