@@ -129,8 +129,18 @@ package "MiniNecesse.Core.Interfaces" {
     interface IHighScoreRepository {
         + LoadTopScores() : IReadOnlyList<HighScoreEntry>
         + LoadTopScores(mode : GameMode, difficulty : Difficulty) : IReadOnlyList<HighScoreEntry>
+        + LoadTopScores(mode : GameMode, difficulty : Difficulty, mapId : string) : IReadOnlyList<HighScoreEntry>
         + RecordScore(entry : HighScoreEntry) : void
         + Clear() : void
+    }
+
+    interface IOnlineHighScoreRepository {
+        + IsOnlineConfigured : bool
+        + LoadTopScoresAsync(mode, difficulty, mapId, ct) : Task<LeaderboardFetchResult>
+        + RecordScoreAsync(entry : HighScoreEntry, ct) : Task<LeaderboardSubmitResult>
+        + SyncPendingScoresAsync(ct) : Task<int>
+        + TestConnectionAsync(candidateUrl : string?, ct) : Task<LeaderboardConnectionTestResult>
+        + UpdateEndpointUrl(newEndpointUrl : string?) : void
     }
 
     interface ILevelGenerator {
@@ -515,6 +525,8 @@ package "MiniNecesse.Data" {
     class JsonLevelLoader
     class JsonSaveStorage
     class JsonHighScoreRepository
+    class FirebaseHighScoreRepository
+    class LeaderboardConfig
 }
 
 package "MiniNecesse.App" {
@@ -585,7 +597,9 @@ IEntityFactory <|.. EnemyFactory
 ILevelLoader <|.. JsonLevelLoader
 ILevelGenerator <|.. SeededEndlessLevelGenerator
 ISaveStorage <|.. JsonSaveStorage
+IHighScoreRepository <|-- IOnlineHighScoreRepository
 IHighScoreRepository <|.. JsonHighScoreRepository
+IOnlineHighScoreRepository <|.. FirebaseHighScoreRepository
 IInputProvider <|.. WinFormsInputAdapter
 IHudObserver <|.. HudViewModel
 
@@ -623,8 +637,10 @@ FrmGamePlay "1" --> "1" IInputProvider : reads
 FrmGamePlay "1" --> "1" TopDownRenderer : renders
 FrmHighScoresDialog "1" --> "1" LeaderboardCanvasControl : displays
 FrmHighScoresDialog "1" --> "2" SegmentedTabControl : filters
+FirebaseHighScoreRepository "1" --> "1" IHighScoreRepository : wraps
 
 ' 6. Dependency (..>)
+FirebaseHighScoreRepository ..> LeaderboardConfig : <<use>>
 RuleEngine ..> CollisionInfo : <<use>>
 CraftingSystem ..> CraftingRecipe : <<use>>
 CraftingSystem ..> Inventory : <<use>>

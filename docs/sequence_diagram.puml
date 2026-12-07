@@ -88,30 +88,42 @@ Play -> Session : RestoreFromSnapshot(dto, enemyFactory)
 newpage
 
 ' =============================================================================
-' SEQUENCE DIAGRAM 3: Bucketed HighScore Recording & GDI+ Leaderboard
+' SEQUENCE DIAGRAM 3: Shared Firebase HighScore Sync & GDI+ Leaderboard
 ' =============================================================================
-title Sequence 3: Bucketed HighScore Persistence & GDI+ Leaderboard Display
+title Sequence 3: Shared Firebase HighScore Sync & GDI+ Leaderboard Display
 
 actor User
 participant "FrmGamePlay\n(App)" as Play
-participant "JsonHighScoreRepository\n(IHighScoreRepository)" as Repo
+participant "FirebaseHighScoreRepository\n(IOnlineHighScoreRepository)" as OnlineRepo
+participant "JsonHighScoreRepository\n(Local Cache)" as CacheRepo
+participant "Firebase RTDB\n(REST API)" as Firebase
 participant "FrmHighScoresDialog\n(App)" as Dialog
 participant "SegmentedTabControl &\nLeaderboardCanvasControl" as Canvas
 
 User -> Play : Victory / GameOver -> Click [Save Score]
-Play -> Repo : RecordScore(HighScoreEntry with Mode, Difficulty, PlayTimeSeconds)
-Repo -> Repo : LoadAllNormalizedEntriesSafe()\n(DTO handles missing legacy fields & invalid JSON)
-Repo -> Repo : Trim Top 10 per (Mode, Difficulty) bucket
-Repo -> Repo : WriteEntriesAtomically(highscore.json)
+Play -> OnlineRepo : await RecordScoreAsync(HighScoreEntry)
+OnlineRepo -> CacheRepo : RecordScore(entry) [Write highscore.json]
+alt Online URL configured
+    OnlineRepo -> Firebase : PUT /{rootPath}/{bucketKey}/{entryId}.json
+    alt Network OK
+        Firebase --> OnlineRepo : 200 OK (SyncedOnline = true)
+    else Offline / Timeout
+        OnlineRepo -> OnlineRepo : Persist highscore_pending.json for auto-retry
+    end
+end
 
-Play -> Dialog : new FrmHighScoresDialog(repo, mode, difficulty, highlightedEntry)
-Dialog -> Repo : LoadTopScores(mode, difficulty)
-Repo --> Dialog : Top 10 isolated entries for (Mode x Difficulty)
+Play -> Dialog : new FrmHighScoresDialog(repo, mode, diff, highlightedEntry, mapId)
+Dialog -> Dialog : OnShown() -> await LoadTopScoresAsync(mode, diff, mapId)
+OnlineRepo -> OnlineRepo : SyncPendingScoresAsync() [flush offline queue]
+OnlineRepo -> Firebase : GET /{rootPath}/{bucketKey}.json
+Firebase --> OnlineRepo : Shared entries across all machines (Top 10)
+OnlineRepo -> CacheRepo : ReplaceBucketCache(mode, diff, mapId, top10)
+OnlineRepo --> Dialog : LeaderboardFetchResult(OnlineSynced / OfflineFallback)
 Dialog -> Canvas : SetEntries(entries, highlightedEntry)\n(Pre-formats strings outside OnPaint)
-Dialog -> Dialog : Start 180ms slide + opacity Timer
 Canvas -> Canvas : OnPaint() [Cached Paths/Brushes, Vector Top-3 Medals, 0 GC allocs]
 
-User -> Dialog : Press [Left/Right] or [Up/Down/Tab]
-Dialog -> Repo : LoadTopScores(nextMode, nextDifficulty)
+User -> Dialog : Press [Left/Right], [Up/Down/Tab], [1-5] or [F5 Refresh]
+Dialog -> OnlineRepo : await LoadTopScoresAsync(nextMode, nextDiff, nextMapId)
+OnlineRepo --> Dialog : Synced Top 10 entries
 Dialog -> Canvas : SetEntries(filteredEntries, highlightedEntry)
 @enduml
