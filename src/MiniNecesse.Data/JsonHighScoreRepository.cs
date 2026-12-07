@@ -28,6 +28,7 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
     };
 
     private readonly string _filePath;
+    private readonly object _fileLock = new();
 
     /// <summary>Gets the resolved path to <c>highscore.json</c>.</summary>
     public string FilePath => _filePath;
@@ -46,19 +47,22 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
     /// <inheritdoc />
     public IReadOnlyList<HighScoreEntry> LoadTopScores()
     {
-        List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
-        if (all.Count == 0)
+        lock (_fileLock)
         {
-            return Array.Empty<HighScoreEntry>();
-        }
+            List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+            if (all.Count == 0)
+            {
+                return Array.Empty<HighScoreEntry>();
+            }
 
-        all.Sort(CompareEntries);
-        if (all.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
-        {
-            all.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, all.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
-        }
+            all.Sort(CompareEntries);
+            if (all.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
+            {
+                all.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, all.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            }
 
-        return all.AsReadOnly();
+            return all.AsReadOnly();
+        }
     }
 
     /// <inheritdoc />
@@ -66,30 +70,33 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
     {
         string targetMode = mode.ToString();
         string targetDifficulty = difficulty.ToString();
-        List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
-        if (all.Count == 0)
+        lock (_fileLock)
         {
-            return Array.Empty<HighScoreEntry>();
-        }
-
-        var bucket = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
-        for (int i = 0; i < all.Count; i++)
-        {
-            HighScoreEntry e = all[i];
-            if (string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase))
+            List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+            if (all.Count == 0)
             {
-                bucket.Add(e);
+                return Array.Empty<HighScoreEntry>();
             }
-        }
 
-        bucket.Sort(CompareEntries);
-        if (bucket.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
-        {
-            bucket.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, bucket.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
-        }
+            var bucket = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            for (int i = 0; i < all.Count; i++)
+            {
+                HighScoreEntry e = all[i];
+                if (string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase))
+                {
+                    bucket.Add(e);
+                }
+            }
 
-        return bucket.AsReadOnly();
+            bucket.Sort(CompareEntries);
+            if (bucket.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
+            {
+                bucket.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, bucket.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            }
+
+            return bucket.AsReadOnly();
+        }
     }
 
     /// <inheritdoc />
@@ -98,31 +105,107 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
         string targetMode = mode.ToString();
         string targetDifficulty = difficulty.ToString();
         string targetMapKey = NormalizeMapKey(targetMode, mapId);
-        List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
-        if (all.Count == 0)
+        lock (_fileLock)
         {
-            return Array.Empty<HighScoreEntry>();
-        }
-
-        var bucket = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
-        for (int i = 0; i < all.Count; i++)
-        {
-            HighScoreEntry e = all[i];
-            if (string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(NormalizeMapKey(e.Mode, e.IslandId), targetMapKey, StringComparison.OrdinalIgnoreCase))
+            List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+            if (all.Count == 0)
             {
-                bucket.Add(e);
+                return Array.Empty<HighScoreEntry>();
             }
-        }
 
-        bucket.Sort(CompareEntries);
-        if (bucket.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
+            var bucket = new List<HighScoreEntry>(MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            for (int i = 0; i < all.Count; i++)
+            {
+                HighScoreEntry e = all[i];
+                if (string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(NormalizeMapKey(e.Mode, e.IslandId), targetMapKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    bucket.Add(e);
+                }
+            }
+
+            bucket.Sort(CompareEntries);
+            if (bucket.Count > MAX_LEADERBOARD_ENTRIES_PER_BUCKET)
+            {
+                bucket.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, bucket.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            }
+
+            return bucket.AsReadOnly();
+        }
+    }
+
+    /// <summary>
+    /// Builds a deterministic Firebase-safe bucket key (<c>&lt;Mode&gt;_&lt;Difficulty&gt;_&lt;MapKey&gt;</c>)
+    /// isolating all 40 leaderboard buckets.
+    /// </summary>
+    public static string BuildBucketKey(string mode, string difficulty, string? islandId)
+    {
+        string canonicalMode = string.Equals(mode?.Trim(), "Endless", StringComparison.OrdinalIgnoreCase)
+            ? "Endless"
+            : "Campaign";
+        string canonicalDifficulty = (difficulty?.Trim().ToUpperInvariant()) switch
         {
-            bucket.RemoveRange(MAX_LEADERBOARD_ENTRIES_PER_BUCKET, bucket.Count - MAX_LEADERBOARD_ENTRIES_PER_BUCKET);
+            "TUTORIAL" => "Tutorial",
+            "EASY" => "Easy",
+            "HARD" => "Hard",
+            _ => "Normal"
+        };
+        string mapKey = NormalizeMapKey(canonicalMode, islandId);
+        Span<char> sanitized = stackalloc char[mapKey.Length];
+        for (int i = 0; i < mapKey.Length; i++)
+        {
+            char c = mapKey[i];
+            bool allowed = (c >= 'A' && c <= 'Z') ||
+                           (c >= 'a' && c <= 'z') ||
+                           (c >= '0' && c <= '9') ||
+                           c == '_' || c == '-';
+            sanitized[i] = allowed ? c : '_';
         }
 
-        return bucket.AsReadOnly();
+        return $"{canonicalMode}_{canonicalDifficulty}_{new string(sanitized)}";
+    }
+
+    /// <summary>
+    /// Replaces only the cached entries belonging to (<paramref name="mode"/>, <paramref name="difficulty"/>, <paramref name="mapId"/>)
+    /// while preserving all other 39 buckets intact.
+    /// </summary>
+    public void ReplaceBucketCache(
+        GameMode mode,
+        Difficulty difficulty,
+        string mapId,
+        IEnumerable<HighScoreEntry> bucketEntries)
+    {
+        ArgumentNullException.ThrowIfNull(bucketEntries);
+
+        string targetMode = mode.ToString();
+        string targetDifficulty = difficulty.ToString();
+        string targetMapKey = NormalizeMapKey(targetMode, mapId);
+
+        lock (_fileLock)
+        {
+            List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+            all.RemoveAll(e =>
+                string.Equals(e.Mode, targetMode, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(e.Difficulty, targetDifficulty, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(NormalizeMapKey(e.Mode, e.IslandId), targetMapKey, StringComparison.OrdinalIgnoreCase));
+
+            foreach (HighScoreEntry entry in bucketEntries)
+            {
+                if (entry is null ||
+                    string.IsNullOrWhiteSpace(entry.PlayerName) ||
+                    entry.Score < 0 ||
+                    string.IsNullOrWhiteSpace(entry.IslandId))
+                {
+                    continue;
+                }
+
+                all.Add(NormalizeEntry(entry));
+            }
+
+            IReadOnlyList<HighScoreEntry> trimmedPerBucket = NormalizeAndTrimPerBucket(all);
+            WriteEntriesAtomically(trimmedPerBucket);
+        }
     }
 
     /// <summary>
@@ -155,19 +238,25 @@ public sealed class JsonHighScoreRepository : IHighScoreRepository
         ValidateEntry(entry);
 
         HighScoreEntry normalizedNew = NormalizeEntry(entry);
-        List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
-        all.Add(normalizedNew);
+        lock (_fileLock)
+        {
+            List<HighScoreEntry> all = LoadAllNormalizedEntriesSafe();
+            all.Add(normalizedNew);
 
-        IReadOnlyList<HighScoreEntry> trimmedPerBucket = NormalizeAndTrimPerBucket(all);
-        WriteEntriesAtomically(trimmedPerBucket);
+            IReadOnlyList<HighScoreEntry> trimmedPerBucket = NormalizeAndTrimPerBucket(all);
+            WriteEntriesAtomically(trimmedPerBucket);
+        }
     }
 
     /// <inheritdoc />
     public void Clear()
     {
-        if (File.Exists(_filePath))
+        lock (_fileLock)
         {
-            File.Delete(_filePath);
+            if (File.Exists(_filePath))
+            {
+                File.Delete(_filePath);
+            }
         }
     }
 

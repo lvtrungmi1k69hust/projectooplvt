@@ -413,7 +413,10 @@ public sealed class FrmMainMenu : Form
         bool hasSave = _saveStorage.Exists(1);
         _btnContinue.Enabled = hasSave;
         string mapLabel = SelectedMode == GameMode.Endless ? SelectedEndlessBiomeId : SelectedCampaignIslandId;
-        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}";
+        string lbMode = _highScoreRepository is IOnlineHighScoreRepository online && online.IsOnlineConfigured
+            ? "Global Online"
+            : "Local Only";
+        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Leaderboard: {lbMode}  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}";
     }
 
     private void HandleNewGameClick(object? sender, EventArgs e)
@@ -473,7 +476,7 @@ public sealed class FrmMainMenu : Form
 
     private void HandleSettingsClick(object? sender, EventArgs e)
     {
-        using var dialog = new FrmSettingsDialog(_settings, _audioManager);
+        using var dialog = new FrmSettingsDialog(_settings, _audioManager, _highScoreRepository as IOnlineHighScoreRepository);
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             if (_cmbDifficulty.Items.Contains(_settings.Difficulty))

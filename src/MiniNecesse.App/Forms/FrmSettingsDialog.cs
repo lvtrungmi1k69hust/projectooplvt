@@ -1,22 +1,28 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Threading;
 using System.Windows.Forms;
 using MiniNecesse.App.Audio;
 using MiniNecesse.App.Settings;
 using MiniNecesse.App.UI;
 using MiniNecesse.Core.Enums;
+using MiniNecesse.Core.Interfaces;
+using MiniNecesse.Core.Rules;
 using MiniNecesse.Core.World;
+using MiniNecesse.Data;
 
 namespace MiniNecesse.App.Forms;
 
 /// <summary>
 /// Settings dialog allowing configuration of audio volume, mute state, gameplay difficulty,
-/// chunk view distance, and displaying active configurable key bindings.
+/// chunk view distance, shared online leaderboard endpoint URL, and displaying key bindings.
 /// </summary>
 public sealed class FrmSettingsDialog : Form
 {
     private readonly AppSettings _settings;
     private readonly AudioManager _audioManager;
+    private readonly IOnlineHighScoreRepository? _onlineHighScoreRepository;
     private readonly CheckBox _chkMute;
     private readonly TrackBar _trkVolume;
     private readonly Label _lblVolumeValue;
@@ -24,21 +30,29 @@ public sealed class FrmSettingsDialog : Form
     private readonly Label _lblViewDistanceValue;
     private readonly ComboBox _cmbDifficulty;
     private readonly TextBox _txtPlayerName;
+    private readonly TextBox _txtLeaderboardUrl;
+    private readonly Button _btnTestLeaderboard;
+    private readonly Label _lblLeaderboardStatus;
     private readonly Button _btnSave;
     private readonly Button _btnCancel;
     private readonly List<Font> _ownedFonts = new();
+    private CancellationTokenSource? _testCts;
 
     /// <summary>Initializes a new instance of the <see cref="FrmSettingsDialog"/> class.</summary>
-    public FrmSettingsDialog(AppSettings settings, AudioManager audioManager)
+    public FrmSettingsDialog(
+        AppSettings settings,
+        AudioManager audioManager,
+        IOnlineHighScoreRepository? onlineHighScoreRepository = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(audioManager);
 
         _settings = settings;
         _audioManager = audioManager;
+        _onlineHighScoreRepository = onlineHighScoreRepository;
 
         Text = "Settings — MiniNecesse";
-        Size = new Size(465, 465);
+        ClientSize = new Size(512, 504);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -53,19 +67,20 @@ public sealed class FrmSettingsDialog : Form
         Controls.Add(CreateLabel("Player Name:", 24, 64));
         _txtPlayerName = new TextBox
         {
-            Location = new Point(165, 60),
-            Size = new Size(255, 28),
+            Location = new Point(176, 60),
+            Size = new Size(306, 28),
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary,
+            MaxLength = 32,
             Text = _settings.PlayerName
         };
         Controls.Add(_txtPlayerName);
 
-        Controls.Add(CreateLabel("Difficulty:", 24, 106));
+        Controls.Add(CreateLabel("Difficulty:", 24, 104));
         _cmbDifficulty = new ComboBox
         {
-            Location = new Point(165, 102),
-            Size = new Size(255, 28),
+            Location = new Point(176, 100),
+            Size = new Size(306, 28),
             DropDownStyle = ComboBoxStyle.DropDownList,
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
@@ -79,31 +94,31 @@ public sealed class FrmSettingsDialog : Form
         _chkMute = new CheckBox
         {
             Text = "Mute Audio",
-            Location = new Point(24, 148),
+            Location = new Point(24, 144),
             AutoSize = true,
             Checked = _settings.IsMuted
         };
         Controls.Add(_chkMute);
 
-        Controls.Add(CreateLabel("Volume:", 24, 188));
+        Controls.Add(CreateLabel("Volume:", 24, 184));
         _trkVolume = new TrackBar
         {
-            Location = new Point(160, 182),
-            Size = new Size(195, 42),
+            Location = new Point(172, 178),
+            Size = new Size(240, 42),
             Minimum = 0,
             Maximum = 100,
             TickFrequency = 10,
             Value = Math.Clamp(_settings.Volume, 0, 100)
         };
-        _lblVolumeValue = CreateLabel($"{_trkVolume.Value}%", 362, 188);
+        _lblVolumeValue = CreateLabel($"{_trkVolume.Value}%", 420, 184);
         Controls.Add(_trkVolume);
         Controls.Add(_lblVolumeValue);
 
-        Controls.Add(CreateLabel("View Distance:", 24, 240));
+        Controls.Add(CreateLabel("View Distance:", 24, 234));
         _trkViewDistance = new TrackBar
         {
-            Location = new Point(160, 234),
-            Size = new Size(165, 42),
+            Location = new Point(172, 228),
+            Size = new Size(202, 42),
             Minimum = ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
             Maximum = ChunkManager.DEFAULT_MAX_VIEW_DISTANCE,
             TickFrequency = 1,
@@ -112,39 +127,77 @@ public sealed class FrmSettingsDialog : Form
                 ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
                 ChunkManager.DEFAULT_MAX_VIEW_DISTANCE)
         };
-        _lblViewDistanceValue = CreateLabel(FormatViewDistanceLabel(_trkViewDistance.Value), 330, 240, 9.2f, FontStyle.Bold, Color.FromArgb(118, 230, 146));
+        _lblViewDistanceValue = CreateLabel(FormatViewDistanceLabel(_trkViewDistance.Value), 380, 234, 9.2f, FontStyle.Bold, Color.FromArgb(118, 230, 146));
         Controls.Add(_trkViewDistance);
         Controls.Add(_lblViewDistanceValue);
 
         var lblViewHint = new Label
         {
             Text = "Chunk view radius: lower = higher FPS, higher = wider loaded area",
-            Location = new Point(24, 282),
-            Size = new Size(410, 22),
+            Location = new Point(24, 274),
+            Size = new Size(462, 22),
             ForeColor = Color.FromArgb(156, 174, 198),
             Font = CreateOwnedFont("Segoe UI", 8.5f, FontStyle.Italic)
         };
         Controls.Add(lblViewHint);
+
+        Controls.Add(CreateLabel("Online Leaderboard:", 24, 308));
+        _txtLeaderboardUrl = new TextBox
+        {
+            Location = new Point(176, 304),
+            Size = new Size(234, 28),
+            BackColor = UiTheme.SurfaceInput,
+            ForeColor = UiTheme.TextPrimary,
+            PlaceholderText = "https://your-project-default-rtdb.firebasedatabase.app",
+            Text = _settings.LeaderboardServerUrl
+        };
+        Controls.Add(_txtLeaderboardUrl);
+
+        _btnTestLeaderboard = new Button
+        {
+            Text = "Test",
+            Location = new Point(418, 303),
+            Size = new Size(64, 29),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = UiTheme.AccentBlue,
+            ForeColor = Color.White,
+            Font = CreateOwnedFont("Segoe UI", 9f, FontStyle.Bold),
+            Cursor = Cursors.Hand
+        };
+        _btnTestLeaderboard.FlatAppearance.BorderColor = UiTheme.BorderSubtle;
+        _btnTestLeaderboard.FlatAppearance.BorderSize = 1;
+        Controls.Add(_btnTestLeaderboard);
+
+        _lblLeaderboardStatus = new Label
+        {
+            Text = ResolveInitialLeaderboardStatusText(),
+            Location = new Point(24, 340),
+            Size = new Size(462, 36),
+            ForeColor = ResolveInitialLeaderboardStatusColor(),
+            Font = CreateOwnedFont("Segoe UI", 8.5f)
+        };
+        Controls.Add(_lblLeaderboardStatus);
 
         string keysText = $"Controls: Move [{_settings.KeyBindings.MoveUp}{_settings.KeyBindings.MoveLeft}{_settings.KeyBindings.MoveDown}{_settings.KeyBindings.MoveRight}] | " +
                           $"Craft [{_settings.KeyBindings.ToggleCrafting}] | Boss/Use [{_settings.KeyBindings.Interact}] | Pause [{_settings.KeyBindings.Pause}] | Hotbar [1-9 / Wheel]";
         var lblControls = new Label
         {
             Text = keysText,
-            Location = new Point(24, 314),
-            Size = new Size(405, 46),
+            Location = new Point(24, 386),
+            Size = new Size(462, 44),
             ForeColor = Color.FromArgb(170, 182, 200),
             Font = CreateOwnedFont("Segoe UI", 8.5f)
         };
         Controls.Add(lblControls);
 
-        _btnSave = CreateButton("Save", new Point(225, 376), UiTheme.AccentGreen);
-        _btnCancel = CreateButton("Cancel", new Point(330, 376), UiTheme.ButtonNeutral);
+        _btnSave = CreateButton("Save", new Point(288, 448), UiTheme.AccentGreen);
+        _btnCancel = CreateButton("Cancel", new Point(390, 448), UiTheme.ButtonNeutral);
         Controls.Add(_btnSave);
         Controls.Add(_btnCancel);
 
         _trkVolume.Scroll += HandleVolumeScroll;
         _trkViewDistance.Scroll += HandleViewDistanceScroll;
+        _btnTestLeaderboard.Click += HandleTestLeaderboardClick;
         _btnSave.Click += HandleSaveClick;
         _btnCancel.Click += HandleCancelClick;
     }
@@ -152,8 +205,10 @@ public sealed class FrmSettingsDialog : Form
     /// <inheritdoc />
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        CancelPendingTest();
         _trkVolume.Scroll -= HandleVolumeScroll;
         _trkViewDistance.Scroll -= HandleViewDistanceScroll;
+        _btnTestLeaderboard.Click -= HandleTestLeaderboardClick;
         _btnSave.Click -= HandleSaveClick;
         _btnCancel.Click -= HandleCancelClick;
         base.OnFormClosing(e);
@@ -163,14 +218,88 @@ public sealed class FrmSettingsDialog : Form
 
     private void HandleViewDistanceScroll(object? sender, EventArgs e) => _lblViewDistanceValue.Text = FormatViewDistanceLabel(_trkViewDistance.Value);
 
+    private async void HandleTestLeaderboardClick(object? sender, EventArgs e)
+    {
+        CancelPendingTest();
+        var cts = new CancellationTokenSource();
+        _testCts = cts;
+        CancellationToken token = cts.Token;
+
+        _btnTestLeaderboard.Enabled = false;
+        _lblLeaderboardStatus.ForeColor = UiTheme.AccentGold;
+        _lblLeaderboardStatus.Text = "Testing connection to Firebase Realtime Database...";
+
+        try
+        {
+            string candidate = _txtLeaderboardUrl.Text.Trim();
+            string? targetUrl = string.IsNullOrWhiteSpace(candidate) ? null : candidate;
+
+            LeaderboardConnectionTestResult result;
+            if (_onlineHighScoreRepository is not null)
+            {
+                result = await _onlineHighScoreRepository.TestConnectionAsync(targetUrl, token);
+            }
+            else
+            {
+                using var tempRepo = new FirebaseHighScoreRepository(new JsonHighScoreRepository());
+                result = await tempRepo.TestConnectionAsync(targetUrl, token);
+            }
+
+            if (IsDisposed || Disposing || token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _lblLeaderboardStatus.ForeColor = result.IsConnected
+                ? Color.FromArgb(118, 230, 146)
+                : Color.FromArgb(244, 118, 118);
+            _lblLeaderboardStatus.Text = result.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            // Dialog closed before connectivity check finished.
+        }
+        finally
+        {
+            if (!IsDisposed && !Disposing && ReferenceEquals(_testCts, cts))
+            {
+                _btnTestLeaderboard.Enabled = true;
+            }
+        }
+    }
+
     private void HandleSaveClick(object? sender, EventArgs e)
     {
-        _settings.PlayerName = string.IsNullOrWhiteSpace(_txtPlayerName.Text) ? "Survivor" : _txtPlayerName.Text.Trim();
+        string rawUrl = _txtLeaderboardUrl.Text.Trim();
+        string resolvedUrl = string.Empty;
+        if (!string.IsNullOrEmpty(rawUrl))
+        {
+            if (!LeaderboardConfig.TryNormalizeFirebaseUrl(rawUrl, out string normalizedUrl, out string? error))
+            {
+                MessageBox.Show(
+                    this,
+                    error ?? "Invalid Firebase Realtime Database URL.",
+                    "Invalid Leaderboard URL",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                _txtLeaderboardUrl.Focus();
+                return;
+            }
+
+            resolvedUrl = normalizedUrl;
+        }
+
+        string rawName = string.IsNullOrWhiteSpace(_txtPlayerName.Text) ? "Survivor" : _txtPlayerName.Text.Trim();
+        string cleanName = rawName.Length > 32 ? rawName[..32].Trim() : rawName;
+        _settings.PlayerName = string.IsNullOrEmpty(cleanName) ? "Survivor" : cleanName;
         _settings.Difficulty = _cmbDifficulty.SelectedItem is Difficulty diff ? diff : Difficulty.Normal;
         _settings.IsMuted = _chkMute.Checked;
         _settings.Volume = _trkVolume.Value;
         _settings.ViewDistanceChunks = _trkViewDistance.Value;
+        _settings.LeaderboardServerUrl = resolvedUrl;
         _settings.Save();
+
+        _onlineHighScoreRepository?.UpdateEndpointUrl(_settings.LeaderboardServerUrl);
 
         _audioManager.IsMuted = _settings.IsMuted;
         _audioManager.Volume = _settings.Volume;
@@ -185,6 +314,53 @@ public sealed class FrmSettingsDialog : Form
         Close();
     }
 
+    private string ResolveInitialLeaderboardStatusText()
+    {
+        if (!string.IsNullOrWhiteSpace(_settings.LeaderboardServerUrl))
+        {
+            return "Custom Firebase URL active. Click Test to verify connectivity.";
+        }
+
+        if (_onlineHighScoreRepository is not null && !string.IsNullOrWhiteSpace(_onlineHighScoreRepository.BundledEndpointUrl))
+        {
+            return $"Using bundled shared URL ({_onlineHighScoreRepository.BundledEndpointUrl}). Leave blank to keep default.";
+        }
+
+        return "Leave blank for Local Only, or paste a Firebase Realtime Database URL to share rankings.";
+    }
+
+    private Color ResolveInitialLeaderboardStatusColor()
+    {
+        if (_onlineHighScoreRepository is not null &&
+            string.IsNullOrWhiteSpace(_settings.LeaderboardServerUrl) &&
+            !string.IsNullOrWhiteSpace(_onlineHighScoreRepository.BundledEndpointUrl))
+        {
+            return Color.FromArgb(118, 230, 146);
+        }
+
+        return Color.FromArgb(156, 174, 198);
+    }
+
+    private void CancelPendingTest()
+    {
+        if (_testCts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _testCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Already disposed during teardown.
+        }
+
+        _testCts.Dispose();
+        _testCts = null;
+    }
+
     private static string FormatViewDistanceLabel(int radiusChunks)
     {
         int gridSide = (radiusChunks * 2) + 1;
@@ -197,6 +373,7 @@ public sealed class FrmSettingsDialog : Form
         base.Dispose(disposing);
         if (disposing)
         {
+            CancelPendingTest();
             for (int i = 0; i < _ownedFonts.Count; i++)
             {
                 _ownedFonts[i].Dispose();

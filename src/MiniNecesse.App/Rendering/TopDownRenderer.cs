@@ -30,6 +30,8 @@ public sealed class TopDownRenderer : IDisposable
     private const int HOTBAR_GAP = 6;
     private const int HOTBAR_BOTTOM_MARGIN = 14;
     private const int MINIMAP_SIZE_PX = 192;
+    private const string HUD_CONTROLS_LINE1 = "[WASD] Move  •  [LMB] Act  •  [RMB] Use/Plant";
+    private const string HUD_CONTROLS_LINE2 = "[C] Craft  •  [V] Colony  •  [E] Open/Boss  •  [Esc] Pause";
 
     private static readonly string[] SLOT_LABELS = { "1W", "2W", "3W", "4", "5", "6", "7", "8", "9" };
     private static readonly string[] QUANTITY_LABELS = BuildQuantityLabels(100);
@@ -103,7 +105,7 @@ public sealed class TopDownRenderer : IDisposable
     private WeatherType _lastWeather = (WeatherType)(-1);
     private string _lastQuestId = string.Empty;
     private int _lastQuestCount = -1;
-    private string _cachedWeatherQuestText = "Weather: Clear  |  Quests Ready";
+    private string _cachedWeatherQuestText = "Weather: Clear | Quests Ready";
 
     private float _animTime;
     private bool _disposed;
@@ -782,8 +784,8 @@ public sealed class TopDownRenderer : IDisposable
             GetMinimapLabel(viewDist, session.Level.LoadedChunkCount, session.Level.TotalChunkCount),
             _cache.SmallFont,
             _cache.TextMutedBrush,
-            ox + 2,
-            oy + mapH + 2);
+            new RectangleF(ox + 2, oy + mapH + 2, mapW - 4, 16),
+            _cache.HudSingleLineFormat);
     }
 
     private void EnsureMinimapTerrainCached(IslandLevel level)
@@ -855,30 +857,55 @@ public sealed class TopDownRenderer : IDisposable
 
     private void DrawTopHud(Graphics g, GameSession session, HudViewModel hud)
     {
-        g.FillRectangle(_cache.HudPanelBrush, 12, 12, 344, 170);
-        g.DrawRectangle(_cache.HudBorderPen, 12, 12, 344, 170);
+        g.FillRectangle(_cache.HudPanelBrush, 12, 12, 344, 176);
+        g.DrawRectangle(_cache.HudBorderPen, 12, 12, 344, 176);
 
-        g.DrawString(GetTitleText(session.Level.Name, session.Difficulty), _cache.HudTitleFont, _cache.TextGoldBrush, 22, 18);
+        g.DrawString(
+            GetTitleText(session.Level.Name, session.Difficulty),
+            _cache.HudTitleFont,
+            _cache.TextGoldBrush,
+            new RectangleF(22f, 16f, 324f, 19f),
+            _cache.HudSingleLineFormat);
 
         int maxHp = Math.Max(1, hud.MaxHp);
         float hpRatio = Math.Clamp((float)hud.CurrentHp / maxHp, 0f, 1f);
-        g.FillRectangle(_cache.HpBackgroundBrush, 22, 42, 206, 15);
-        g.FillRectangle(_cache.HpFillBrush, 22, 42, 206f * hpRatio, 15);
-        g.DrawRectangle(_cache.DarkOutlinePen, 22, 42, 206, 15);
-        g.DrawString(GetHpText(hud.CurrentHp, maxHp), _cache.SmallFont, _cache.TextWhiteBrush, 234, 42);
+        g.FillRectangle(_cache.HpBackgroundBrush, 22, 40, 206, 14);
+        g.FillRectangle(_cache.HpFillBrush, 22, 40, 206f * hpRatio, 14);
+        g.DrawRectangle(_cache.DarkOutlinePen, 22, 40, 206, 14);
+        g.DrawString(
+            GetHpText(hud.CurrentHp, maxHp),
+            _cache.SmallFont,
+            _cache.TextWhiteBrush,
+            new RectangleF(234f, 39f, 112f, 16f),
+            _cache.HudSingleLineFormat);
 
         int curHunger = (int)MathF.Round(session.Player.CurrentHunger);
         int maxHunger = Math.Max(1, (int)MathF.Round(session.Player.MaxHunger));
         float hungerRatio = Math.Clamp(session.Player.HungerRatio, 0f, 1f);
-        g.FillRectangle(_cache.HungerBackgroundBrush, 22, 62, 206, 13);
-        g.FillRectangle(_cache.HungerFillBrush, 22, 62, 206f * hungerRatio, 13);
-        g.DrawRectangle(_cache.DarkOutlinePen, 22, 62, 206, 13);
-        g.DrawString(GetHungerText(curHunger, maxHunger), _cache.SmallFont, _cache.TextWhiteBrush, 234, 61);
+        g.FillRectangle(_cache.HungerBackgroundBrush, 22, 59, 206, 13);
+        g.FillRectangle(_cache.HungerFillBrush, 22, 59, 206f * hungerRatio, 13);
+        g.DrawRectangle(_cache.DarkOutlinePen, 22, 59, 206, 13);
+        g.DrawString(
+            GetHungerText(curHunger, maxHunger),
+            _cache.SmallFont,
+            _cache.TextWhiteBrush,
+            new RectangleF(234f, 57f, 112f, 16f),
+            _cache.HudSingleLineFormat);
 
         SolidBrush phaseBrush = hud.DayPhase == DayPhase.Day ? _cache.TextGreenBrush : _cache.TextGoldBrush;
         int playerSpeed = (int)MathF.Round(session.Player.EffectiveMoveSpeed);
-        g.DrawString(GetScoreDayText(hud.Score, hud.DayNumber, session.CampaignMaxDays, hud.DayPhase), _cache.HudBodyFont, phaseBrush, 22, 82);
-        g.DrawString(GetWaveEnemiesText(session.CurrentWaveIndex, session.Enemies.Count, session.Player.TotalDefense, playerSpeed), _cache.HudBodyFont, _cache.TextWhiteBrush, 22, 101);
+        g.DrawString(
+            GetScoreDayText(hud.Score, hud.DayNumber, session.CampaignMaxDays, hud.DayPhase),
+            _cache.HudBodyFont,
+            phaseBrush,
+            new RectangleF(22f, 77f, 324f, 17f),
+            _cache.HudSingleLineFormat);
+        g.DrawString(
+            GetWaveEnemiesText(session.CurrentWaveIndex, session.Enemies.Count, session.Player.TotalDefense, playerSpeed),
+            _cache.HudBodyFont,
+            _cache.TextWhiteBrush,
+            new RectangleF(22f, 95f, 324f, 17f),
+            _cache.HudSingleLineFormat);
 
         ChunkCoord centerChunk = session.ChunkManager.CurrentCenterChunk;
         VillageSite? nearbyVillage = session.FindVillageAt(session.Player.Center);
@@ -892,15 +919,26 @@ public sealed class TopDownRenderer : IDisposable
             chunkLine,
             _cache.SmallFont,
             nearbyVillage is not null ? _cache.TextGoldBrush : _cache.TextMutedBrush,
-            22,
-            121);
+            new RectangleF(22f, 114f, 324f, 16f),
+            _cache.HudSingleLineFormat);
         g.DrawString(
             GetBuffLine(session.Player.Buffs.PrimaryBuffSummary),
             _cache.SmallFont,
             session.Player.Buffs.ActiveBuffCount > 0 ? _cache.BuffTextBrush : _cache.TextMutedBrush,
-            22,
-            138);
-        g.DrawString("[WASD] Move [LMB] Act [RMB] Use/Plant [C] Craft [V] Colony [E] Open/Boss [Esc] Pause", _cache.SmallFont, _cache.TextMutedBrush, 22, 155);
+            new RectangleF(22f, 131f, 324f, 16f),
+            _cache.HudSingleLineFormat);
+        g.DrawString(
+            HUD_CONTROLS_LINE1,
+            _cache.HudHintFont,
+            _cache.TextMutedBrush,
+            new RectangleF(22f, 149f, 324f, 15f),
+            _cache.HudSingleLineFormat);
+        g.DrawString(
+            HUD_CONTROLS_LINE2,
+            _cache.HudHintFont,
+            _cache.TextMutedBrush,
+            new RectangleF(22f, 165f, 324f, 15f),
+            _cache.HudSingleLineFormat);
     }
 
     private void DrawBossBar(Graphics g, Size viewport, HudViewModel hud)
@@ -914,7 +952,12 @@ public sealed class TopDownRenderer : IDisposable
         int bossMaxHp = Math.Max(1, hud.BossMaxHp);
         g.FillRectangle(_cache.HudPanelBrush, x - 12, y - 4, barWidth + 24, 48);
         g.DrawRectangle(_cache.HudBorderPen, x - 12, y - 4, barWidth + 24, 48);
-        g.DrawString(GetBossText(hud.BossName, hud.BossCurrentHp, bossMaxHp), _cache.BossTitleFont, _cache.TextGoldBrush, x, y);
+        g.DrawString(
+            GetBossText(hud.BossName, hud.BossCurrentHp, bossMaxHp),
+            _cache.BossTitleFont,
+            _cache.TextGoldBrush,
+            new RectangleF(x, y, barWidth, 20),
+            _cache.HudSingleLineFormat);
 
         float ratio = Math.Clamp((float)hud.BossCurrentHp / bossMaxHp, 0f, 1f);
         g.FillRectangle(_cache.HpBackgroundBrush, x, y + 24, barWidth, 14);
@@ -955,10 +998,20 @@ public sealed class TopDownRenderer : IDisposable
             return;
         }
 
-        g.FillRectangle(_cache.HudPanelBrush, x, y, boxW, 44);
-        g.DrawRectangle(_cache.HudBorderPen, x, y, boxW, 44);
-        g.DrawString(_cachedTutorialTitle, _cache.SmallFont, active is null ? _cache.TextGreenBrush : _cache.TextGoldBrush, x + 10, y + 6);
-        g.DrawString(_cachedTutorialInstruction, _cache.SmallFont, _cache.TextWhiteBrush, x + 10, y + 23);
+        g.FillRectangle(_cache.HudPanelBrush, x, y, boxW, 54);
+        g.DrawRectangle(_cache.HudBorderPen, x, y, boxW, 54);
+        g.DrawString(
+            _cachedTutorialTitle,
+            _cache.SmallFont,
+            active is null ? _cache.TextGreenBrush : _cache.TextGoldBrush,
+            new RectangleF(x + 10, y + 6, boxW - 20, 16),
+            _cache.HudSingleLineFormat);
+        g.DrawString(
+            _cachedTutorialInstruction,
+            _cache.HudHintFont,
+            _cache.TextWhiteBrush,
+            new RectangleF(x + 10, y + 23, boxW - 20, 28),
+            _cache.HudWrapFormat);
     }
 
     private void DrawWeatherOverlay(Graphics g, Size viewport, GameSession session)
@@ -1002,13 +1055,18 @@ public sealed class TopDownRenderer : IDisposable
             _lastQuestId = qId;
             _lastQuestCount = qCount;
             _cachedWeatherQuestText = active is null
-                ? $"Weather: {weather}  |  All {qCount} Quests Complete!"
-                : $"Weather: {weather}  |  Quest: {active.Definition.Title} ({active.CurrentCount}/{active.Definition.RequiredCount})";
+                ? $"Weather: {weather} | All {qCount} Quests Complete!"
+                : $"Weather: {weather} | Quest: {active.Definition.Title} ({active.CurrentCount}/{active.Definition.RequiredCount})";
         }
 
-        g.FillRectangle(_cache.HudPanelBrush, 12, 186, 344, 24);
-        g.DrawRectangle(_cache.HudBorderPen, 12, 186, 344, 24);
-        g.DrawString(_cachedWeatherQuestText, _cache.SmallFont, active is null ? _cache.TextGreenBrush : _cache.TextWhiteBrush, 20, 191);
+        g.FillRectangle(_cache.HudPanelBrush, 12, 192, 344, 24);
+        g.DrawRectangle(_cache.HudBorderPen, 12, 192, 344, 24);
+        g.DrawString(
+            _cachedWeatherQuestText,
+            _cache.SmallFont,
+            active is null ? _cache.TextGreenBrush : _cache.TextWhiteBrush,
+            new RectangleF(20f, 196f, 328f, 16f),
+            _cache.HudSingleLineFormat);
     }
 
     /// <summary>Checks whether a screen click landed on a hotbar slot (0..8) and returns that slot index.</summary>
@@ -1097,7 +1155,20 @@ public sealed class TopDownRenderer : IDisposable
         {
             _lastTitleIslandName = islandName;
             _lastTitleDifficulty = difficulty;
-            _cachedTitleText = $"{islandName}  [{difficulty}]";
+
+            string displayName = islandName;
+            if (displayName.StartsWith("Endless — ", StringComparison.Ordinal))
+            {
+                displayName = "Endless: " + displayName["Endless — ".Length..];
+                int seedMarker = displayName.IndexOf(" (Seed ", StringComparison.Ordinal);
+                if (seedMarker >= 0 && displayName.EndsWith(')'))
+                {
+                    string seedVal = displayName[(seedMarker + " (Seed ".Length)..^1];
+                    displayName = $"{displayName[..seedMarker]} #{seedVal}";
+                }
+            }
+
+            _cachedTitleText = $"{displayName} [{difficulty}]";
         }
 
         return _cachedTitleText;
@@ -1148,8 +1219,8 @@ public sealed class TopDownRenderer : IDisposable
             _lastDayPhase = phase;
             string phaseLabel = phase == DayPhase.Day ? "☀ DAY" : "☾ NIGHT";
             _cachedScoreDayText = campaignMaxDays > 0
-                ? $"Score: {score}  |  Day {day}/{campaignMaxDays} • {phaseLabel}"
-                : $"Score: {score}  |  Day {day} • {phaseLabel}";
+                ? $"Score: {score} | Day {day}/{campaignMaxDays} • {phaseLabel}"
+                : $"Score: {score} | Day {day} • {phaseLabel}";
         }
 
         return _cachedScoreDayText;
@@ -1163,7 +1234,7 @@ public sealed class TopDownRenderer : IDisposable
             _lastEnemyCount = enemyCount;
             _lastDefense = defense;
             _lastSpeed = playerSpeed;
-            _cachedWaveEnemiesText = $"Wave: {wave}  |  Enemies: {enemyCount}  |  DEF: {defense}  |  SPD: {playerSpeed}";
+            _cachedWaveEnemiesText = $"Wave: {wave} | Enemies: {enemyCount} | DEF: {defense} | SPD: {playerSpeed}";
         }
 
         return _cachedWaveEnemiesText;
@@ -1185,8 +1256,8 @@ public sealed class TopDownRenderer : IDisposable
             _lastViewDistance = viewDist;
             _lastVillageName = villageName;
             _cachedChunkText = villageName is not null
-                ? $"Village: {villageName}  |  Chunk ({center.ChunkX},{center.ChunkY}) {loaded}/{total} R={viewDist}"
-                : $"Chunk: ({center.ChunkX},{center.ChunkY})  |  Loaded: {loaded}/{total} (View: {viewDist})";
+                ? $"{villageName} | Ch({center.ChunkX},{center.ChunkY}) {loaded}/{total} R{viewDist}"
+                : $"Chunk: ({center.ChunkX},{center.ChunkY}) | Loaded: {loaded}/{total} (View: {viewDist})";
         }
 
         return _cachedChunkText;

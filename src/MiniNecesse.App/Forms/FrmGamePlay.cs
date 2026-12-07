@@ -409,6 +409,7 @@ public sealed class FrmGamePlay : Form
         _currentIslandId = package.Level.IslandId;
         _highScoreRecordedForRun = false;
         _lastRecordedScore = null;
+        _btnSaveHighScore.Text = "Save Score";
 
         var inventory = Inventory.CreateUnlimited();
         var player = new Player(
@@ -720,6 +721,7 @@ public sealed class FrmGamePlay : Form
         _lblOutcomeSummary.Text = $"Island: {_currentIslandId}   |   Final Score: {_hud.Score}";
         _txtHighScoreName.Text = _settings.PlayerName;
         _btnSaveHighScore.Enabled = !_highScoreRecordedForRun;
+        _btnSaveHighScore.Text = _highScoreRecordedForRun ? "Saved" : "Save Score";
         _btnNextIsland.Visible = victory && TryGetNextIslandId(out _);
         _outcomePanel.Visible = true;
     }
@@ -883,18 +885,27 @@ public sealed class FrmGamePlay : Form
 
     private void HandlePauseSettingsClick(object? sender, EventArgs e)
     {
-        using var dialog = new FrmSettingsDialog(_settings, _audioManager);
+        using var dialog = new FrmSettingsDialog(_settings, _audioManager, _highScoreRepository as IOnlineHighScoreRepository);
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             _session?.SetViewDistanceChunks(_settings.ViewDistanceChunks);
         }
     }
 
-    private void HandleSaveHighScoreClick(object? sender, EventArgs e)
+    private async void HandleSaveHighScoreClick(object? sender, EventArgs e)
     {
         if (_highScoreRecordedForRun) return;
-        string playerName = string.IsNullOrWhiteSpace(_txtHighScoreName.Text) ? "Survivor" : _txtHighScoreName.Text.Trim();
+
+        string rawName = string.IsNullOrWhiteSpace(_txtHighScoreName.Text) ? "Survivor" : _txtHighScoreName.Text.Trim();
+        string playerName = rawName.Length > 32 ? rawName[..32].Trim() : rawName;
+        if (string.IsNullOrEmpty(playerName)) playerName = "Survivor";
+
         _settings.PlayerName = playerName;
+        _settings.Save();
+
+        _highScoreRecordedForRun = true;
+        _btnSaveHighScore.Enabled = false;
+        _btnSaveHighScore.Text = "Saving...";
 
         try
         {
@@ -909,17 +920,34 @@ public sealed class FrmGamePlay : Form
                 DateTime.UtcNow,
                 mode.ToString(),
                 playTime);
-            _highScoreRepository.RecordScore(entry);
-            _lastRecordedScore = entry;
 
-            _highScoreRecordedForRun = true;
-            _btnSaveHighScore.Enabled = false;
+            if (_highScoreRepository is IOnlineHighScoreRepository onlineRepo)
+            {
+                LeaderboardSubmitResult submitResult = await onlineRepo.RecordScoreAsync(entry);
+                if (IsDisposed || Disposing) return;
+                _btnSaveHighScore.Text = submitResult.SyncedOnline
+                    ? "Saved (Global)"
+                    : (submitResult.PendingUploadCount > 0 ? "Saved (Queued)" : "Saved (Local)");
+            }
+            else
+            {
+                _highScoreRepository.RecordScore(entry);
+                _btnSaveHighScore.Text = "Saved";
+            }
+
+            _lastRecordedScore = entry;
             using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, entry, _currentIslandId);
             dialog.ShowDialog(this);
         }
-        catch (SaveCorruptedException ex)
+        catch (Exception ex) when (ex is SaveCorruptedException or ArgumentException)
         {
-            MessageBox.Show(this, $"Could not save high score: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!IsDisposed && !Disposing)
+            {
+                _highScoreRecordedForRun = false;
+                _btnSaveHighScore.Enabled = true;
+                _btnSaveHighScore.Text = "Save Score";
+                MessageBox.Show(this, $"Could not save high score: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 
@@ -1018,6 +1046,7 @@ public sealed class FrmGamePlay : Form
             Size = new Size(185, 28),
             BackColor = Color.FromArgb(34, 42, 60),
             ForeColor = Color.White,
+            MaxLength = 32,
             Text = "Survivor"
         };
 

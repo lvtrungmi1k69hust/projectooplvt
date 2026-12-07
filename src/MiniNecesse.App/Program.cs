@@ -20,8 +20,13 @@ internal static class Program
 
         ILevelLoader levelLoader = new JsonLevelLoader();
         ISaveStorage saveStorage = new JsonSaveStorage();
-        IHighScoreRepository highScoreRepository = new JsonHighScoreRepository();
         var settings = AppSettings.LoadOrDefault();
+        var leaderboardConfig = LeaderboardConfig.Load(
+            (levelLoader as JsonLevelLoader)?.AssetsDirectory,
+            settings.LeaderboardServerUrl);
+        using var highScoreRepository = new FirebaseHighScoreRepository(
+            new JsonHighScoreRepository(),
+            leaderboardConfig);
         using var audioManager = new AudioManager
         {
             IsMuted = settings.IsMuted,

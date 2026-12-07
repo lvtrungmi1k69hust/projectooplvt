@@ -83,10 +83,22 @@ public sealed class RenderResourceCache : IDisposable
     public Pen MinimapViewportPen { get; } = new(Color.FromArgb(190, 255, 255, 255), 1f);
     public Pen MinimapLoadedChunksPen { get; } = new(Color.FromArgb(175, 92, 232, 168), 1.25f);
 
-    public Font HudTitleFont { get; } = new("Segoe UI", 10.5f, FontStyle.Bold);
-    public Font HudBodyFont { get; } = new("Segoe UI", 9.0f, FontStyle.Regular);
-    public Font SmallFont { get; } = new("Segoe UI", 7.8f, FontStyle.Bold);
-    public Font BossTitleFont { get; } = new("Segoe UI", 11.0f, FontStyle.Bold);
+    public Font HudTitleFont { get; } = new("Segoe UI", 12.5f, FontStyle.Bold, GraphicsUnit.Pixel);
+    public Font HudBodyFont { get; } = new("Segoe UI", 11.5f, FontStyle.Regular, GraphicsUnit.Pixel);
+    public Font SmallFont { get; } = new("Segoe UI", 10.5f, FontStyle.Bold, GraphicsUnit.Pixel);
+    public Font HudHintFont { get; } = new("Segoe UI", 10.0f, FontStyle.Regular, GraphicsUnit.Pixel);
+    public Font BossTitleFont { get; } = new("Segoe UI", 14.0f, FontStyle.Bold, GraphicsUnit.Pixel);
+
+    public StringFormat HudSingleLineFormat { get; } = new()
+    {
+        Trimming = StringTrimming.EllipsisCharacter,
+        FormatFlags = StringFormatFlags.NoWrap
+    };
+
+    public StringFormat HudWrapFormat { get; } = new()
+    {
+        Trimming = StringTrimming.EllipsisWord
+    };
 
     /// <summary>Initializes pre-cached alpha brushes for smooth zero-allocation night lighting.</summary>
     public RenderResourceCache()
@@ -201,7 +213,10 @@ public sealed class RenderResourceCache : IDisposable
         HudTitleFont.Dispose();
         HudBodyFont.Dispose();
         SmallFont.Dispose();
+        HudHintFont.Dispose();
         BossTitleFont.Dispose();
+        HudSingleLineFormat.Dispose();
+        HudWrapFormat.Dispose();
 
         _disposed = true;
     }

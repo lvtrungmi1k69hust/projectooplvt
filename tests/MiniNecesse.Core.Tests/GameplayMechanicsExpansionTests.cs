@@ -383,7 +383,8 @@ public sealed class GameplayMechanicsExpansionTests
             Assert.Equal(tempAssetsDir, resolvedDir);
 
             string[] jsonFiles = Directory.GetFiles(resolvedDir, "*.json");
-            Assert.Equal(16, jsonFiles.Length);
+            Assert.Equal(17, jsonFiles.Length);
+            Assert.True(File.Exists(Path.Combine(resolvedDir, "leaderboard.json")));
 
             // Existing user-edited config.json must NOT be overwritten (OCP preserved).
             var customLoader = new JsonLevelLoader(resolvedDir);

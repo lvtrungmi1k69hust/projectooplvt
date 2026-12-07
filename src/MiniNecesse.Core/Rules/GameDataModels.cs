@@ -149,6 +149,32 @@ public sealed record HighScoreEntry(
     double PlayTimeSeconds = 0.0);
 
 /// <summary>
+/// Immutable result returned when loading a shared online leaderboard bucket.
+/// </summary>
+public sealed record LeaderboardFetchResult(
+    IReadOnlyList<HighScoreEntry> Entries,
+    LeaderboardSyncStatus Status,
+    string StatusMessage,
+    DateTime? LastSyncedUtc = null,
+    int PendingUploadCount = 0);
+
+/// <summary>
+/// Immutable result returned after recording a score to local cache and remote leaderboard.
+/// </summary>
+public sealed record LeaderboardSubmitResult(
+    bool SyncedOnline,
+    bool SavedLocally,
+    int PendingUploadCount,
+    string StatusMessage);
+
+/// <summary>
+/// Immutable diagnostic result returned when probing connectivity to the remote leaderboard backend.
+/// </summary>
+public sealed record LeaderboardConnectionTestResult(
+    bool IsConnected,
+    string Message);
+
+/// <summary>
 /// Immutable resource placement coordinate loaded from an island JSON definition.
 /// </summary>
 public sealed record ResourceSpawnPoint(

@@ -43,6 +43,9 @@ public sealed class AppSettings
     /// <summary>Gets or sets the chunk streaming view radius around the player (1..8 chunks).</summary>
     public int ViewDistanceChunks { get; set; } = ChunkManager.DEFAULT_VIEW_DISTANCE;
 
+    /// <summary>Gets or sets an optional user-configured Firebase Realtime Database URL overriding DataAssets.</summary>
+    public string LeaderboardServerUrl { get; set; } = string.Empty;
+
     /// <summary>Gets the active keyboard binding configuration.</summary>
     public KeyBindingConfig KeyBindings { get; } = KeyBindingConfig.LoadOrDefault();
 
@@ -80,7 +83,10 @@ public sealed class AppSettings
                 ViewDistanceChunks = Math.Clamp(
                     dto.ViewDistanceChunks,
                     ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
-                    ChunkManager.DEFAULT_MAX_VIEW_DISTANCE)
+                    ChunkManager.DEFAULT_MAX_VIEW_DISTANCE),
+                LeaderboardServerUrl = string.IsNullOrWhiteSpace(dto.LeaderboardServerUrl)
+                    ? string.Empty
+                    : dto.LeaderboardServerUrl.Trim()
             };
         }
         catch (Exception ex) when (ex is JsonException or IOException)
@@ -112,7 +118,10 @@ public sealed class AppSettings
             ViewDistanceChunks = Math.Clamp(
                 ViewDistanceChunks,
                 ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
-                ChunkManager.DEFAULT_MAX_VIEW_DISTANCE)
+                ChunkManager.DEFAULT_MAX_VIEW_DISTANCE),
+            LeaderboardServerUrl = string.IsNullOrWhiteSpace(LeaderboardServerUrl)
+                ? string.Empty
+                : LeaderboardServerUrl.Trim()
         };
 
         File.WriteAllText(resolvedPath, JsonSerializer.Serialize(snapshot, JSON_OPTIONS));
@@ -135,5 +144,6 @@ public sealed class AppSettings
         public int Volume { get; set; } = 80;
         public string PlayerName { get; set; } = "Survivor";
         public int ViewDistanceChunks { get; set; } = ChunkManager.DEFAULT_VIEW_DISTANCE;
+        public string LeaderboardServerUrl { get; set; } = string.Empty;
     }
 }

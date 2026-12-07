@@ -1,0 +1,6 @@
+{
+  "provider": "FirebaseRealtimeDatabase",
+  "firebaseDatabaseUrl": "",
+  "rootPath": "leaderboards/v1",
+  "timeoutSeconds": 6
+}

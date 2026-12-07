@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "leaderboards": {
+      "v1": {
+        ".read": true,
+        "$bucketKey": {
+          ".indexOn": ["score"],
+          "$entryId": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['playerName', 'score', 'islandId', 'difficulty', 'mode', 'achievedAtUtc']) && newData.child('playerName').isString() && newData.child('playerName').val().length >= 1 && newData.child('playerName').val().length <= 32 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100000000 && newData.child('islandId').isString() && newData.child('islandId').val().length >= 1 && newData.child('islandId').val().length <= 40 && (newData.child('difficulty').val() === 'Tutorial' || newData.child('difficulty').val() === 'Easy' || newData.child('difficulty').val() === 'Normal' || newData.child('difficulty').val() === 'Hard') && (newData.child('mode').val() === 'Campaign' || newData.child('mode').val() === 'Endless') && newData.child('achievedAtUtc').isString() && newData.child('achievedAtUtc').val().length >= 1 && newData.child('achievedAtUtc').val().length <= 64 && (!newData.child('playTimeSeconds').exists() || (newData.child('playTimeSeconds').isNumber() && newData.child('playTimeSeconds').val() >= 0)) && (!newData.child('entryId').exists() || (newData.child('entryId').isString() && newData.child('entryId').val().length <= 64))"
+          }
+        }
+      }
+    }
+  }
+}

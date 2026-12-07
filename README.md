@@ -2,7 +2,7 @@
 
 > **Bài tập lớn Lập trình hướng đối tượng (MI4090 – v2026)**  
 > **Solution:** `MiniNecesse_LVT_v2026.sln` (.NET 8.0 `net8.0` & `net8.0-windows` WinForms 2D Custom Canvas)  
-> **Kiến trúc:** 3-Tier Clean Architecture (`Core` – `Data` – `App`) áp dụng SOLID, GoF Design Patterns, Fixed Timestep Game Loop, Chunk Streaming và kiểm thử tự động **69/69 xUnit tests PASS**.
+> **Kiến trúc:** 3-Tier Clean Architecture (`Core` – `Data` – `App`) áp dụng SOLID, GoF Design Patterns, Fixed Timestep Game Loop, Chunk Streaming và kiểm thử tự động **76/76 xUnit tests PASS**.
 
 ---
 
@@ -26,7 +26,7 @@
 - **Giáp, Loot Table & Rương chứa đồ (`armor.json`, `loot_tables.json`):** 3 ô giáp `Head` / `Body` / `Legs` tổng hợp chỉ số `DEF` giảm sát thương qua `IDamageMitigationStrategy`; bảng rơi đồ theo xác suất cho mọi quái/Boss; cấu trúc `Chest` có `Inventory` lưu/nạp cùng thế giới.
 - **Khu định cư Lite (`settlers.json`):** `HousingValidator` kiểm tra phòng kín bằng BFS giới hạn (tường + cửa `WoodenDoor`, khử trùng phòng nhiều cửa), quản lý NPC `Miner` / `Hunter` qua `SettlerFSM` + `ISettlerStrategy`, độ hài lòng ảnh hưởng năng suất & giá trao đổi hàng (`TryTrade`).
 - **Thời tiết & Nhiệm vụ (`WeatherSystem`, `quests.json`):** Thời tiết (`Clear` / `Rain` / `Fog`) đồng bộ với `DayNightCycle` và 4 nhiệm vụ sinh tồn dữ liệu JSON thưởng điểm/vật phẩm.
-- **Bảng xếp hạng hiện đại & Tối ưu 60 FPS:** **40 bảng Top 10 riêng biệt (`2 Mode × 4 Độ khó × 5 Map`: `ISLAND_01..05` cho Campaign và `ENDLESS_FOREST..ENDLESS_VOLCANO` cho Endless)** để điểm Tutorial hoặc từng bản đồ không lẫn nhau, tương thích ngược `highscore.json` cũ và chịu lỗi JSON hỏng không crash; giao diện `FrmHighScoresDialog` tự vẽ GDI+ (`UiTheme`, huy chương vector Top 3, tab lọc bàn phím, 0 cấp phát trong `OnPaint`). Hỗ trợ Chunk Streaming (tầm nhìn 1–8 chunks chỉnh trong Cài đặt), `ChunkTerrainCache`, `NightLightmapRenderer`, `ObjectPool<T>`, và giới hạn node A* qua `PathfindingCoordinator`.
+- **Bảng xếp hạng Toàn cầu Dùng Chung & Tối ưu 60 FPS:** **40 bảng Top 10 riêng biệt (`2 Mode × 4 Độ khó × 5 Map`: `ISLAND_01..05` cho Campaign và `ENDLESS_FOREST..ENDLESS_VOLCANO` cho Endless)** đồng bộ qua **Firebase Realtime Database (`FirebaseHighScoreRepository` Decorator)** để mọi máy chơi game đều dùng chung duy nhất 1 bảng xếp hạng trực tuyến; tự lưu cache + hàng đợi offline (`highscore_pending.json`) và tự đồng bộ lại khi có mạng, tương thích ngược `highscore.json` cũ và chịu lỗi JSON hỏng không crash. Giao diện `FrmHighScoresDialog` tự vẽ GDI+ (`UiTheme`, huy chương vector Top 3, tab lọc bàn phím, chỉ báo trạng thái Global Live / Offline Cache, 0 cấp phát trong `OnPaint`). Hỗ trợ Chunk Streaming (tầm nhìn 1–8 chunks chỉnh trong Cài đặt), `ChunkTerrainCache`, `NightLightmapRenderer`, `ObjectPool<T>`, và giới hạn node A* qua `PathfindingCoordinator`.
 
 ---
 
@@ -53,10 +53,12 @@ MiniNecesse_LVT_v2026.sln
 │   │   ├── Patterns/              # Factory Method, ObjectPool<T>, Flyweight, WeaponUpgradeDecorator (+FoodDamageBuffDecorator), GameStateMachine
 │   │   └── Rules/                 # DayNightCycle, WeatherSystem, DifficultyProfile, DifficultyDamageMitigationDecorator, PlayerBuffManager, RuleEngine, GameLoopController, GameSession, GameStateDTO
 │   ├── MiniNecesse.Data/          # [LAYER 3] JSON Persistence & Relative DataAssets/
-│   │   ├── DataAssets/            # config.json, recipes.json (38 công thức), foods.json, crops.json, armor.json, loot_tables.json, settlers.json, endless_biomes.json, difficulties.json, tutorial_steps.json, quests.json, island_01..05.json
+│   │   ├── DataAssets/            # config.json, leaderboard.json, recipes.json (38 công thức), foods.json, crops.json, armor.json, loot_tables.json, settlers.json, endless_biomes.json, difficulties.json, tutorial_steps.json, quests.json, island_01..05.json
 │   │   ├── JsonLevelLoader.cs     # Thực thi ILevelLoader + nạp toàn bộ catalog JSON & validate schema
 │   │   ├── JsonSaveStorage.cs     # Thực thi ISaveStorage (save_slot_1.json nguyên tử)
-│   │   └── JsonHighScoreRepository.cs # Thực thi IHighScoreRepository (Top 10 theo 40 bucket Mode×Difficulty×Map, tương thích ngược & chịu lỗi JSON)
+│   │   ├── LeaderboardConfig.cs   # Nạp & chuẩn hóa cấu hình URL Firebase Realtime Database
+│   │   ├── JsonHighScoreRepository.cs     # Cache cục bộ Top 10 theo 40 bucket Mode×Difficulty×Map (thread-safe & chịu lỗi JSON)
+│   │   └── FirebaseHighScoreRepository.cs # GoF Decorator đồng bộ bảng xếp hạng dùng chung toàn cầu + hàng đợi offline auto-sync
 │   └── MiniNecesse.App/           # [LAYER 1] WinForms 2D Presentation (DoubleBuffered 60 FPS)
 │       ├── UI/                    # UiTheme, UiThemeResources (tập trung bảng màu/font/radius)
 │       ├── Input/                 # WinFormsInputAdapter (IInputProvider), KeyBindingConfig
@@ -66,7 +68,7 @@ MiniNecesse_LVT_v2026.sln
 │       ├── Forms/                 # FrmMainMenu, FrmGamePlay, FrmSettingsDialog, FrmHighScoresDialog
 │       └── Program.cs             # Composition Root (Constructor DI)
 ├── tests/
-│   └── MiniNecesse.Core.Tests/    # 69 xUnit Tests (100% PASS)
+│   └── MiniNecesse.Core.Tests/    # 76 xUnit Tests (100% PASS)
 └── docs/
     ├── AUDIT_REPORT.md            # Báo cáo kiểm toán Giai đoạn 1 & số liệu tối ưu Giai đoạn 2
     ├── class_diagram.puml         # Sơ đồ lớp UML 2.5 khớp mã nguồn
@@ -102,7 +104,7 @@ Yêu cầu: **.NET 8.0 SDK**.
 dotnet build MiniNecesse_LVT_v2026.sln
 ```
 
-### Chạy toàn bộ 69 Unit & Integration Tests (không cần GUI)
+### Chạy toàn bộ 76 Unit & Integration Tests (không cần GUI)
 ```bash
 dotnet test MiniNecesse_LVT_v2026.sln --verbosity normal
 ```
@@ -120,6 +122,7 @@ dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -o publish
 ---
 
 ## 5. Tài liệu Kiến trúc & Bảo vệ Đồ án
+- [Hướng dẫn bật Bảng xếp hạng Online dùng chung (Firebase)](docs/ONLINE_LEADERBOARD_SETUP.md)
 - [Báo cáo kiểm toán & tối ưu hiệu năng](docs/AUDIT_REPORT.md)
 - [Sơ đồ lớp UML 2.5 (PlantUML)](docs/class_diagram.puml)
 - [Sơ đồ trạng thái Game, AI & Settler (PlantUML)](docs/state_diagram.puml)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Threading;
 using System.Windows.Forms;
 using MiniNecesse.App.UI;
 using MiniNecesse.App.Views;
@@ -35,6 +36,7 @@ public sealed class FrmHighScoresDialog : Form
     private readonly List<Font> _ownedFonts = new();
 
     private readonly Label _lblTitle;
+    private readonly Label _lblSyncStatus;
     private readonly Label _lblSubtitle;
     private readonly Label _lblModeCaption;
     private readonly Label _lblDiffCaption;
@@ -44,10 +46,12 @@ public sealed class FrmHighScoresDialog : Form
     private readonly SegmentedTabControl _mapTabs;
     private readonly LeaderboardCanvasControl _leaderboardCanvas;
     private readonly Label _lblKeyboardHint;
+    private readonly Button _btnRefresh;
     private readonly Button _btnClose;
     private readonly System.Windows.Forms.Timer _animTimer;
 
     private readonly Stopwatch _animStopwatch = new();
+    private CancellationTokenSource? _loadCts;
     private bool _layoutReady;
     private bool _suppressFilterReload;
     private bool _disposed;
@@ -85,6 +89,18 @@ public sealed class FrmHighScoresDialog : Form
             ForeColor = UiTheme.AccentGold,
             BackColor = UiTheme.BackgroundPrimary,
             TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        _lblSyncStatus = new Label
+        {
+            Text = "● Local Leaderboard",
+            AutoSize = false,
+            UseMnemonic = false,
+            Height = 24,
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.75f, FontStyle.Bold),
+            ForeColor = UiTheme.TextMuted,
+            BackColor = UiTheme.BackgroundPrimary,
+            TextAlign = ContentAlignment.MiddleRight
         };
 
         _lblSubtitle = new Label
@@ -149,7 +165,7 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblKeyboardHint = new Label
         {
-            Text = "[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [Esc] Close",
+            Text = "[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [F5] Refresh   •   [Esc] Close",
             AutoSize = false,
             Height = 24,
             Font = CreateOwnedFont(UiTheme.FontFamily, 8.75f),
@@ -157,6 +173,19 @@ public sealed class FrmHighScoresDialog : Form
             BackColor = UiTheme.BackgroundPrimary,
             TextAlign = ContentAlignment.MiddleLeft
         };
+
+        _btnRefresh = new Button
+        {
+            Text = "Refresh",
+            Size = new Size(104, 34),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = UiTheme.AccentBlue,
+            ForeColor = Color.White,
+            Font = CreateOwnedFont(UiTheme.FontFamily, 9.5f, FontStyle.Bold),
+            Cursor = Cursors.Hand
+        };
+        _btnRefresh.FlatAppearance.BorderColor = UiTheme.BorderSubtle;
+        _btnRefresh.FlatAppearance.BorderSize = 1;
 
         _btnClose = new Button
         {
@@ -174,6 +203,7 @@ public sealed class FrmHighScoresDialog : Form
         Controls.AddRange(new Control[]
         {
             _lblTitle,
+            _lblSyncStatus,
             _lblSubtitle,
             _lblModeCaption,
             _lblDiffCaption,
@@ -183,6 +213,7 @@ public sealed class FrmHighScoresDialog : Form
             _mapTabs,
             _leaderboardCanvas,
             _lblKeyboardHint,
+            _btnRefresh,
             _btnClose
         });
 
@@ -194,7 +225,7 @@ public sealed class FrmHighScoresDialog : Form
         LayoutControls();
         ResumeLayout(false);
 
-        ReloadActiveBucket();
+        InitializePreviewBeforeShow();
     }
 
     protected override void OnShown(EventArgs e)
@@ -203,6 +234,7 @@ public sealed class FrmHighScoresDialog : Form
         _leaderboardCanvas.AnimationProgress = 0f;
         _animStopwatch.Restart();
         _animTimer.Start();
+        ReloadActiveBucket();
     }
 
     protected override void OnResize(EventArgs e)
@@ -246,6 +278,10 @@ public sealed class FrmHighScoresDialog : Form
             case Keys.NumPad5:
                 _mapTabs.SelectedIndex = 4;
                 return true;
+            case Keys.F5:
+            case Keys.R:
+                ReloadActiveBucket();
+                return true;
             case Keys.Escape:
                 Close();
                 return true;
@@ -256,6 +292,7 @@ public sealed class FrmHighScoresDialog : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        CancelPendingLoad();
         _animTimer.Stop();
         _animStopwatch.Stop();
         UnsubscribeEvents();
@@ -267,6 +304,7 @@ public sealed class FrmHighScoresDialog : Form
         if (disposing && !_disposed)
         {
             _disposed = true;
+            CancelPendingLoad();
             _animTimer.Dispose();
             for (int i = 0; i < _ownedFonts.Count; i++)
             {
@@ -284,6 +322,7 @@ public sealed class FrmHighScoresDialog : Form
         _modeTabs.SelectedIndexChanged += HandleModeChanged;
         _diffTabs.SelectedIndexChanged += HandleFilterChanged;
         _mapTabs.SelectedIndexChanged += HandleFilterChanged;
+        _btnRefresh.Click += HandleRefreshClick;
         _btnClose.Click += HandleCloseClick;
         _animTimer.Tick += HandleAnimTick;
     }
@@ -293,6 +332,7 @@ public sealed class FrmHighScoresDialog : Form
         _modeTabs.SelectedIndexChanged -= HandleModeChanged;
         _diffTabs.SelectedIndexChanged -= HandleFilterChanged;
         _mapTabs.SelectedIndexChanged -= HandleFilterChanged;
+        _btnRefresh.Click -= HandleRefreshClick;
         _btnClose.Click -= HandleCloseClick;
         _animTimer.Tick -= HandleAnimTick;
     }
@@ -323,6 +363,8 @@ public sealed class FrmHighScoresDialog : Form
         }
     }
 
+    private void HandleRefreshClick(object? sender, EventArgs e) => ReloadActiveBucket();
+
     private void HandleCloseClick(object? sender, EventArgs e) => Close();
 
     private void HandleAnimTick(object? sender, EventArgs e)
@@ -348,7 +390,8 @@ public sealed class FrmHighScoresDialog : Form
         int contentW = Math.Max(320, ClientSize.Width - (pad * 2));
         int contentH = Math.Max(320, ClientSize.Height - (pad * 2));
 
-        _lblTitle.SetBounds(pad, pad, contentW, 36);
+        _lblTitle.SetBounds(pad, pad, Math.Max(220, contentW - 310), 36);
+        _lblSyncStatus.SetBounds(pad + contentW - 300, pad + 6, 300, 24);
         _lblSubtitle.SetBounds(pad, _lblTitle.Bottom + 2, contentW, 24);
 
         int filtersTop = _lblSubtitle.Bottom + UiTheme.SectionGap;
@@ -368,14 +411,121 @@ public sealed class FrmHighScoresDialog : Form
 
         int footerTop = pad + contentH - 36;
         _btnClose.SetBounds(pad + contentW - _btnClose.Width, footerTop, _btnClose.Width, 34);
-        _lblKeyboardHint.SetBounds(pad, footerTop + 5, Math.Max(120, _btnClose.Left - pad - 12), 24);
+        _btnRefresh.SetBounds(_btnClose.Left - 10 - _btnRefresh.Width, footerTop, _btnRefresh.Width, 34);
+        _lblKeyboardHint.SetBounds(pad, footerTop + 5, Math.Max(120, _btnRefresh.Left - pad - 12), 24);
 
         int canvasTop = _mapTabs.Bottom + UiTheme.SectionGap;
         int canvasHeight = Math.Max(180, footerTop - canvasTop - UiTheme.SectionGap);
         _leaderboardCanvas.SetBounds(pad, canvasTop, contentW, canvasHeight);
     }
 
+    private void InitializePreviewBeforeShow()
+    {
+        (GameMode mode, Difficulty diff, string activeMapId, string activeMapLabel, string emptyMsg) = UpdateHeaderLabels();
+        if (_repository is IOnlineHighScoreRepository onlineRepo && onlineRepo.IsOnlineConfigured)
+        {
+            _lblSyncStatus.Text = "● Syncing Global Leaderboard...";
+            _lblSyncStatus.ForeColor = UiTheme.AccentGold;
+            _leaderboardCanvas.SetEntries(Array.Empty<HighScoreEntry>(), null, "Loading global rankings...");
+            return;
+        }
+
+        LoadLocalSynchronously(mode, diff, activeMapId, emptyMsg, isLocalOnlyOnlineRepo: _repository is IOnlineHighScoreRepository);
+    }
+
     private void ReloadActiveBucket()
+    {
+        if (!IsHandleCreated)
+        {
+            InitializePreviewBeforeShow();
+            return;
+        }
+
+        ReloadActiveBucketAsync();
+    }
+
+    private async void ReloadActiveBucketAsync()
+    {
+        (GameMode mode, Difficulty diff, string activeMapId, _, string emptyMsg) = UpdateHeaderLabels();
+
+        if (_repository is not IOnlineHighScoreRepository onlineRepo)
+        {
+            LoadLocalSynchronously(mode, diff, activeMapId, emptyMsg, isLocalOnlyOnlineRepo: false);
+            return;
+        }
+
+        if (!onlineRepo.IsOnlineConfigured)
+        {
+            LoadLocalSynchronously(mode, diff, activeMapId, emptyMsg, isLocalOnlyOnlineRepo: true);
+            return;
+        }
+
+        CancelPendingLoad();
+        var cts = new CancellationTokenSource();
+        _loadCts = cts;
+        CancellationToken token = cts.Token;
+
+        _lblSyncStatus.Text = "● Syncing Global Leaderboard...";
+        _lblSyncStatus.ForeColor = UiTheme.AccentGold;
+        _btnRefresh.Enabled = false;
+
+        try
+        {
+            LeaderboardFetchResult result = await onlineRepo.LoadTopScoresAsync(mode, diff, activeMapId, token);
+            if (IsDisposed || Disposing || token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _leaderboardCanvas.SetEntries(result.Entries, _highlightedEntry, emptyMsg);
+            ApplySyncStatusVisual(result);
+        }
+        catch (OperationCanceledException)
+        {
+            // Tab switched or dialog closed before fetch completed.
+        }
+        catch (SaveCorruptedException)
+        {
+            if (!IsDisposed && !Disposing && !token.IsCancellationRequested)
+            {
+                _leaderboardCanvas.SetEntries(Array.Empty<HighScoreEntry>(), null, "High score data unavailable.");
+                _lblSyncStatus.Text = "● Cache Error";
+                _lblSyncStatus.ForeColor = UiTheme.ButtonDanger;
+            }
+        }
+        finally
+        {
+            if (!IsDisposed && !Disposing && ReferenceEquals(_loadCts, cts))
+            {
+                _btnRefresh.Enabled = true;
+            }
+        }
+    }
+
+    private void LoadLocalSynchronously(
+        GameMode mode,
+        Difficulty diff,
+        string activeMapId,
+        string emptyMsg,
+        bool isLocalOnlyOnlineRepo)
+    {
+        _lblSyncStatus.Text = isLocalOnlyOnlineRepo
+            ? "● Local Only (Set URL in Settings)"
+            : "● Local Leaderboard";
+        _lblSyncStatus.ForeColor = UiTheme.TextMuted;
+
+        try
+        {
+            IReadOnlyList<HighScoreEntry> entries = _repository.LoadTopScores(mode, diff, activeMapId);
+            _leaderboardCanvas.SetEntries(entries, _highlightedEntry, emptyMsg);
+        }
+        catch (SaveCorruptedException)
+        {
+            _leaderboardCanvas.SetEntries(Array.Empty<HighScoreEntry>(), null, "High score data unavailable.");
+        }
+    }
+
+    private (GameMode Mode, Difficulty Diff, string MapId, string MapLabel, string EmptyMsg) UpdateHeaderLabels()
     {
         GameMode mode = MODES[Math.Clamp(_modeTabs.SelectedIndex, 0, MODES.Length - 1)];
         Difficulty diff = DIFFICULTIES[Math.Clamp(_diffTabs.SelectedIndex, 0, DIFFICULTIES.Length - 1)];
@@ -391,18 +541,59 @@ public sealed class FrmHighScoresDialog : Form
             ? $"Bucket [{mode} • {diff} • {activeMapLabel}] — Tutorial runs tracked separately."
             : $"Showing Top 10 survivors for [{mode} • {diff} • {activeMapLabel}].";
 
+        string emptyMsg = diff == Difficulty.Tutorial
+            ? $"Complete a Tutorial run on {activeMapLabel} ({mode}) to record a score."
+            : $"Complete a {mode} ({diff}) run on {activeMapLabel} to claim rank #1!";
+
+        return (mode, diff, activeMapId, activeMapLabel, emptyMsg);
+    }
+
+    private void ApplySyncStatusVisual(LeaderboardFetchResult result)
+    {
+        switch (result.Status)
+        {
+            case LeaderboardSyncStatus.OnlineSynced:
+                string syncedClock = result.LastSyncedUtc.HasValue
+                    ? result.LastSyncedUtc.Value.ToLocalTime().ToString("HH:mm:ss")
+                    : "now";
+                _lblSyncStatus.Text = result.PendingUploadCount > 0
+                    ? $"● Global Live ({syncedClock}) • {result.PendingUploadCount} queued"
+                    : $"● Global Live ({syncedClock})";
+                _lblSyncStatus.ForeColor = Color.FromArgb(118, 230, 146);
+                break;
+
+            case LeaderboardSyncStatus.OfflineFallback:
+                _lblSyncStatus.Text = result.PendingUploadCount > 0
+                    ? $"● Offline Cache ({result.PendingUploadCount} pending sync)"
+                    : "● Offline Cache (Reconnecting...)";
+                _lblSyncStatus.ForeColor = UiTheme.AccentGold;
+                break;
+
+            default:
+                _lblSyncStatus.Text = "● Local Only (Set URL in Settings)";
+                _lblSyncStatus.ForeColor = UiTheme.TextMuted;
+                break;
+        }
+    }
+
+    private void CancelPendingLoad()
+    {
+        if (_loadCts is null)
+        {
+            return;
+        }
+
         try
         {
-            IReadOnlyList<HighScoreEntry> entries = _repository.LoadTopScores(mode, diff, activeMapId);
-            string emptyMsg = diff == Difficulty.Tutorial
-                ? $"Complete a Tutorial run on {activeMapLabel} ({mode}) to record a score."
-                : $"Complete a {mode} ({diff}) run on {activeMapLabel} to claim rank #1!";
-            _leaderboardCanvas.SetEntries(entries, _highlightedEntry, emptyMsg);
+            _loadCts.Cancel();
         }
-        catch (SaveCorruptedException)
+        catch (ObjectDisposedException)
         {
-            _leaderboardCanvas.SetEntries(Array.Empty<HighScoreEntry>(), null, "High score data unavailable.");
+            // Already disposed during teardown.
         }
+
+        _loadCts.Dispose();
+        _loadCts = null;
     }
 
     private Font CreateOwnedFont(string family, float size, FontStyle style = FontStyle.Regular)
