@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo Cáo Cuối Kỳ MI4090 — MiniNecesse (Lương Việt Trung - 202419005)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 9mm 10mm 9.5mm 10mm;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.38;
+    color: #1e293b;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  code, pre {
+    font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  }
+
+  code {
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 0.5px solid #cbd5e1;
+  }
+
+  pre {
+    margin: 5px 0 8px 0;
+    padding: 7px 9px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 5px;
+    font-size: 7.7pt;
+    line-height: 1.32;
+    white-space: pre-wrap;
+    word-break: break-word;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ==================== PAGE 1: CHECKLIST ==================== */
+  .checklist-first-page {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .cover-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #ffffff;
+    padding: 7px 11px;
+    border-radius: 6px;
+    border-bottom: 3px solid #eab308;
+    margin-bottom: 5px;
+  }
+
+  .cover-banner .uni-line {
+    font-size: 7.4pt;
+    letter-spacing: 0.3px;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .cover-banner h1 {
+    margin: 1px 0 2px 0;
+    font-size: 12.6pt;
+    color: #facc15;
+    letter-spacing: 0.2px;
+  }
+
+  .cover-banner .sub-title {
+    font-size: 8.4pt;
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  .meta-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 5px;
+    font-size: 7.8pt;
+  }
+
+  .meta-grid td {
+    border: 1px solid #cbd5e1;
+    padding: 2.5px 6px;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+
+  .meta-grid td.lbl {
+    font-weight: 700;
+    color: #0f172a;
+    background: #e2e8f0;
+    width: 11%;
+  }
+
+  .kpi-strip {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px 0;
+    margin: 0 -4px 5px -4px;
+  }
+
+  .kpi-cell {
+    display: table-cell;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 2.5px solid #0284c7;
+    border-radius: 4px;
+    padding: 3px 4px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .kpi-cell.ok {
+    border-top-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .kpi-val {
+    display: block;
+    font-size: 9pt;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .kpi-lbl {
+    display: block;
+    font-size: 6.9pt;
+    color: #475569;
+  }
+
+  .checklist-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.45pt;
+    line-height: 1.18;
+  }
+
+  .checklist-table code {
+    font-size: 7.1pt;
+    padding: 0 2.5px;
+  }
+
+  .checklist-table th {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 3.2px 4.5px;
+    text-align: left;
+    font-weight: 700;
+    border: 1px solid #0f172a;
+  }
+
+  .checklist-table td {
+    border: 1px solid #cbd5e1;
+    padding: 2.2px 4.5px;
+    vertical-align: middle;
+  }
+
+  .checklist-table tr.part-row td {
+    background: #e0f2fe;
+    color: #0c4a6e;
+    font-weight: 700;
+    font-size: 7.25pt;
+    padding: 2px 4.5px;
+  }
+
+  .badge-pass {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+    border-radius: 3px;
+    padding: 0.5px 4px;
+    font-weight: 700;
+    font-size: 7pt;
+    white-space: nowrap;
+  }
+
+  .col-code { width: 4.5%; text-align: center; font-weight: 700; color: #0f172a; }
+  .col-title { width: 24.5%; font-weight: 600; color: #0f172a; }
+  .col-status { width: 8.5%; text-align: center; }
+  .col-proof { width: 55.5%; color: #334155; }
+  .col-ref { width: 7%; text-align: center; font-weight: 700; color: #0369a1; white-space: nowrap; }
+
+  .checklist-footer {
+    margin-top: 5px;
+    padding: 4px 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #16a34a;
+    border-radius: 4px;
+    font-size: 7.4pt;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ==================== PAGES 2+: EVIDENCE ==================== */
+  .part-banner {
+    background: linear-gradient(90deg, #0f172a 0%, #1e40af 100%);
+    color: #ffffff;
+    padding: 7px 12px;
+    border-radius: 5px;
+    margin: 12px 0 8px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .part-banner.first-part {
+    margin-top: 0;
+  }
+
+  .part-banner h2 {
+    margin: 0;
+    font-size: 11.2pt;
+    letter-spacing: 0.2px;
+  }
+
+  .part-banner p {
+    margin: 2px 0 0 0;
+    font-size: 8pt;
+    color: #dbeafe;
+  }
+
+  .criterion-block {
+    margin-bottom: 10px;
+  }
+
+  .criterion-head {
+    background: #f1f5f9;
+    border-left: 4px solid #0284c7;
+    padding: 5px 9px;
+    margin: 8px 0 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .criterion-head h3 {
+    margin: 0;
+    font-size: 10pt;
+    color: #0f172a;
+  }
+
+  .criterion-tag {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 7.6pt;
+    font-weight: 700;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px 0;
+    font-size: 8.1pt;
+  }
+
+  table.data-table thead {
+    display: table-header-group;
+  }
+
+  table.data-table th {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 4px 6px;
+    text-align: left;
+    border: 1px solid #1e293b;
+    font-weight: 700;
+  }
+
+  table.data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 6px;
+    vertical-align: top;
+  }
+
+  table.data-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  table.data-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .two-col {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 8px 0;
+    margin: 4px -8px 7px -8px;
+  }
+
+  .col-card {
+    display: table-cell;
+    vertical-align: top;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 7px 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .col-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 8.8pt;
+    color: #0c4a6e;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+  }
+
+  ul.compact {
+    margin: 3px 0 5px 0;
+    padding-left: 16px;
+  }
+
+  ul.compact li {
+    margin-bottom: 2.5px;
+  }
+
+  .callout {
+    border: 1px solid #bae6fd;
+    border-left: 3.5px solid #0284c7;
+    background: #f0f9ff;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin: 5px 0 7px 0;
+    font-size: 8.4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .callout.warn {
+    border-color: #fde68a;
+    border-left-color: #d97706;
+    background: #fffbeb;
+  }
+
+  .callout.good {
+    border-color: #bbf7d0;
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .diagram-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #ffffff;
+    padding: 6px;
+    margin: 6px 0 8px 0;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .diagram-caption {
+    font-size: 7.8pt;
+    color: #475569;
+    font-style: italic;
+    margin-top: 3px;
+  }
+
+  .num-right { text-align: right; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- TRANG 1: PHIẾU CHECKLIST TỰ ĐÁNH GIÁ & ĐỐI CHIẾU MINH CHỨNG MI4090    -->
+<!-- ===================================================================== -->
+<section class="checklist-first-page">
+  <div class="cover-banner">
+    <div class="uni-line">Đại học Bách Khoa Hà Nội • Báo cáo Bài tập lớn Học phần Lập trình hướng đối tượng (MI4090)</div>
+    <h1>PHIẾU CHECKLIST TỰ ĐÁNH GIÁ &amp; HỒ SƠ MINH CHỨNG ĐỒ ÁN CUỐI KỲ</h1>
+    <div class="sub-title">Đề tài: MiniNecesse (v2026) — Game Sinh tồn, Chế tạo &amp; Xây dựng Khu định cư 2D (.NET 8 / C# / WinForms)</div>
+  </div>
+
+  <table class="meta-grid">
+    <tr>
+      <td class="lbl">Sinh viên</td>
+      <td><strong>Lương Việt Trung</strong> (Nhóm 01 người)</td>
+      <td class="lbl">MSSV</td>
+      <td><strong>202419005</strong></td>
+      <td class="lbl">Mã lớp</td>
+      <td><strong>174374</strong> (MI4090)</td>
+    </tr>
+    <tr>
+      <td class="lbl">GV hướng dẫn</td>
+      <td><strong>TS. Trần Ngọc Thăng</strong></td>
+      <td class="lbl">Phân nhánh</td>
+      <td>Nhánh 4: 2D Crafting &amp; Survival</td>
+      <td class="lbl">Phiên bản</td>
+      <td><strong>v1.2.0</strong> (<code>MiniNecesse_LVT_v2026.sln</code>)</td>
+    </tr>
+  </table>
+
+  <div class="kpi-strip">
+    <div class="kpi-cell ok"><span class="kpi-val">20 / 20</span><span class="kpi-lbl">Tiêu chí MI4090 ĐẠT</span></div>
+    <div class="kpi-cell ok"><span class="kpi-val">76 / 76</span><span class="kpi-lbl">xUnit PASS (0 GUI)</span></div>
+    <div class="kpi-cell"><span class="kpi-val">140 File</span><span class="kpi-lbl">Core Thuần (0% UI/HTTP)</span></div>
+    <div class="kpi-cell"><span class="kpi-val">17 JSON</span><span class="kpi-lbl">Dữ liệu Ngoài DataAssets</span></div>
+    <div class="kpi-cell"><span class="kpi-val">6 Mẫu GoF</span><span class="kpi-lbl">Đủ cả 3 nhóm Pattern</span></div>
+    <div class="kpi-cell ok"><span class="kpi-val">60 FPS</span><span class="kpi-lbl">0 B/frame in Paint</span></div>
+  </div>
+
+  <table class="checklist-table">
+    <thead>
+      <tr>
+        <th class="col-code">Mã</th>
+        <th class="col-title">Đầu mục Tiêu chí Đánh giá (MI4090)</th>
+        <th class="col-status">Tự ĐG</th>
+        <th class="col-proof">Tóm tắt Minh chứng Thực tế trong Mã nguồn &amp; Tài liệu</th>
+        <th class="col-ref">Mục</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="part-row"><td colspan="5">PHẦN I — PHẠM VI SẢN PHẨM, DỮ LIỆU HÓA, CÂN BẰNG GAMEPLAY &amp; ĐÓNG GÓI CLEAN-ROOM</td></tr>
+      <tr>
+        <td class="col-code">1.1</td>
+        <td class="col-title">Khối lượng tính năng (≥ 5 PCU)</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">5 đảo Campaign (320×320, 400 chunks) + Endless Seed 5 biome (384×384, 576 chunks); 8 Use Cases (<code>UC1..UC8</code>).</td>
+        <td class="col-ref">Mục 1.1</td>
+      </tr>
+      <tr>
+        <td class="col-code">1.2</td>
+        <td class="col-title">Dữ liệu hóa JSON, Save/Load &amp; BXH</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">17 tệp JSON (<code>DataAssets/</code>); <code>JsonSaveStorage</code> (100% <code>GameStateDTO</code>); BXH Toàn cầu 40 bảng Firebase + hàng đợi offline.</td>
+        <td class="col-ref">Mục 1.2</td>
+      </tr>
+      <tr>
+        <td class="col-code">1.3</td>
+        <td class="col-title">Chiều sâu nội dung &amp; cân bằng</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">5 Boss Enrage (&lt;30% HP), 4 độ khó (Tutorial bất tử..Hard), tốc chạy giảm theo Đói, nông trại, giáp 3 ô, Settler, Quest.</td>
+        <td class="col-ref">Mục 1.3</td>
+      </tr>
+      <tr>
+        <td class="col-code">1.4</td>
+        <td class="col-title">Đóng gói, Tài liệu &amp; Git thực chất</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Build/test/publish 1 lệnh (0 Errors/Warnings); GitHub Release <code>v1.2.0</code> (CI workflow); 45+ commits, <code>.gitignore</code> sạch.</td>
+        <td class="col-ref">Mục 1.4</td>
+      </tr>
+
+      <tr class="part-row"><td colspan="5">PHẦN II — TRẢI NGHIỆM UI/UX, ỔN ĐỊNH END-TO-END, HIỆU NĂNG 60 FPS &amp; CLEAN CODE</td></tr>
+      <tr>
+        <td class="col-code">2.1</td>
+        <td class="col-title">Luồng UI, HUD, Pixel-Art &amp; Âm thanh</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">6 pha điều hướng Replay sạch; HUD chuẩn pixel DPI-invariant chống tràn khung; PCM 22.05 kHz 3 BGM + &gt;20 SFX (<code>winmm.dll</code>).</td>
+        <td class="col-ref">Mục 2.1</td>
+      </tr>
+      <tr>
+        <td class="col-code">2.2</td>
+        <td class="col-title">Ổn định End-to-End &amp; Exception</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">0 crash, 0 <code>catch {}</code> rỗng; Swept Anti-Tunneling &amp; Axis Sliding; 3 lớp <code>CustomException</code> chặn lỗi JSON &amp; thiếu NL.</td>
+        <td class="col-ref">Mục 2.2</td>
+      </tr>
+      <tr>
+        <td class="col-code">2.3</td>
+        <td class="col-title">Hiệu năng 60 FPS &amp; Profiling</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof"><code>ChunkTerrainCache</code>, <code>NightLightmapRenderer</code>, <code>ObjectPool</code>: Day 5.89 ms / Night 10.33 ms, 0 B/frame in Paint, 0 handle leak.</td>
+        <td class="col-ref">Mục 2.3</td>
+      </tr>
+      <tr>
+        <td class="col-code">2.4</td>
+        <td class="col-title">Clean Code &amp; Quản lý tài nguyên</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Chuẩn đặt tên C#, DRY, 0 LINQ trong hot loop; giải phóng <code>IDisposable</code> cho Font/Brush/Pen/Path/HttpClient &amp; gỡ <code>-=</code>.</td>
+        <td class="col-ref">Mục 2.4</td>
+      </tr>
+
+      <tr class="part-row"><td colspan="5">PHẦN III — PHÂN RÃ LUẬT CHƠI, MÔ HÌNH MIỀN &amp; THUẬT TOÁN LÕI PHI TẦM THƯỜNG</td></tr>
+      <tr>
+        <td class="col-code">3.1</td>
+        <td class="col-title">Tách biệt RuleEngine &amp; Fixed Loop</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Mọi luật điểm/va chạm/thắng thua tập trung ở <code>RuleEngine.cs</code>; <code>GameLoopController</code> 60 Hz cố định + <code>InterpolationAlpha</code>.</td>
+        <td class="col-ref">Mục 3.1</td>
+      </tr>
+      <tr>
+        <td class="col-code">3.2</td>
+        <td class="col-title">Mô hình Miền Thực chất (&gt;30 lớp)</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">140 file Core (128 class/record/struct, 19 interface, 19 enum): <code>Entity→Character</code>, 7 lớp con <code>Item</code>, Value Objects bất biến.</td>
+        <td class="col-ref">Mục 3.2</td>
+      </tr>
+      <tr>
+        <td class="col-code">3.3</td>
+        <td class="col-title">Thuật toán Lõi &amp; Ranh giới Input</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">A* có ngân sách (<code>PathfindingCoordinator</code>), <code>SpatialHashGrid</code> + Swept AABB, Bounded BFS nhà kín, FBM 5 biome; <code>IInputProvider</code>.</td>
+        <td class="col-ref">Mục 3.3</td>
+      </tr>
+
+      <tr class="part-row"><td colspan="5">PHẦN IV — MÔ HÌNH HÓA UML 2.5, KIẾN TRÚC 3 TẦNG, BẤT BIẾN, SOLID &amp; DESIGN PATTERNS (GOF)</td></tr>
+      <tr>
+        <td class="col-code">4.1</td>
+        <td class="col-title">Sơ đồ Lớp UML 2.5 (6 Quan hệ)</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof"><code>docs/class_diagram.puml</code> đủ 6 quan hệ (<code>&lt;|--</code>, <code>&lt;|..</code>, <code>*--</code>, <code>o--</code>, <code>--&gt;</code>, <code>..&gt;</code>), Multiplicity &amp; kiểm toán ngược IDE 0 sai lệch.</td>
+        <td class="col-ref">Mục 4.1</td>
+      </tr>
+      <tr>
+        <td class="col-code">4.2</td>
+        <td class="col-title">Sơ đồ State &amp; Sequence Động</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof"><code>state_diagram.puml</code> (Game, Enemy/Boss, Settler FSM) &amp; <code>sequence_diagram.puml</code> (Loop, Craft, Firebase HighScore) khớp Call Stack.</td>
+        <td class="col-ref">Mục 4.2</td>
+      </tr>
+      <tr>
+        <td class="col-code">4.3</td>
+        <td class="col-title">Kiến trúc 3 Tầng &amp; Kiểm toán using</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof"><code>App</code> (25 file) → <code>Core</code> (140 file) ← <code>Data</code> (6 file + 17 JSON); quét <code>using</code> WinForms/Drawing/HTTP trong Core = <strong>0</strong>; DI ở <code>Program.cs</code>.</td>
+        <td class="col-ref">Mục 4.3</td>
+      </tr>
+      <tr>
+        <td class="col-code">4.4</td>
+        <td class="col-title">Đóng gói Bất biến &amp; Đa hình LSP</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Khóa 5 bất biến miền (HP, Đói, Score≥0, Happiness, Tutorial 0 dmg); cache <code>IReadOnlyList&lt;T&gt;</code>; đa hình động thay thế downcast.</td>
+        <td class="col-ref">Mục 4.4</td>
+      </tr>
+      <tr>
+        <td class="col-code">4.5</td>
+        <td class="col-title">5 Nguyên lý SOLID (SRP..DIP/DI)</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Tách coordinator SRP, 19 interface ISP gọn, DI toàn bộ Storage/Input/Level/Leaderboard qua Constructor tại <code>Program.cs</code>.</td>
+        <td class="col-ref">Mục 4.5</td>
+      </tr>
+      <tr>
+        <td class="col-code">4.6</td>
+        <td class="col-title">6 Mẫu GoF (3 Nhóm) &amp; Live OCP</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Factory Method, Flyweight, Decorator (Vũ khí, Độ khó, Firebase BXH), Strategy, State, Observer; sẵn sàng mở rộng 0 sửa cũ.</td>
+        <td class="col-ref">Mục 4.6</td>
+      </tr>
+
+      <tr class="part-row"><td colspan="5">PHẦN V — KIỂM THỬ ĐƠN VỊ (HEADLESS), INTEGRATION/BUG LOG &amp; FAULT-INJECTION/DEBUG</td></tr>
+      <tr>
+        <td class="col-code">5.1</td>
+        <td class="col-title">Unit Test tách Engine (EP/BVA/State)</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof"><strong>76/76 xUnit PASS</strong> (18 file test, 0 GUI); 4 Test Doubles (MockInput, InMemorySave, SpyHud, FakeFirebase); phủ EP/BVA/State.</td>
+        <td class="col-ref">Mục 5.1</td>
+      </tr>
+      <tr>
+        <td class="col-code">5.2</td>
+        <td class="col-title">Integration Test &amp; Bug Log 6 Cột</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Round-Trip Save/Load, đồng bộ Firebase 2 máy + offline retry; khóa lỗi <code>[H1, H2, H4, H5, H6, C1]</code> bằng Regression Test.</td>
+        <td class="col-ref">Mục 5.2</td>
+      </tr>
+      <tr>
+        <td class="col-code">5.3</td>
+        <td class="col-title">Live Fault-Injection &amp; Debugger</td>
+        <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
+        <td class="col-proof">Chạy <code>dotnet test</code> độc lập, tiêm lỗi đột biến biên bắt FAIL tức thì, truy vết Call Stack + Watch không dùng <code>Console.WriteLine</code>.</td>
+        <td class="col-ref">Mục 5.3</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="checklist-footer">
+    <span><strong>Cam kết tự đánh giá:</strong> Toàn bộ 20/20 đầu mục trên được đối chiếu trực tiếp với mã nguồn tại <code>c:\codegameoop\MiniNecesse_LVT_v2026.sln</code> (Release <code>v1.2.0</code>, 76/76 PASS).</span>
+    <span><strong>Ngày lập:</strong> 10/12/2026 — SV: Lương Việt Trung</span>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PHẦN I: MINH CHỨNG 1.1 -> 1.4                                         -->
+<!-- ===================================================================== -->
+<div class="part-banner first-part">
+  <h2>PHẦN I — PHẠM VI SẢN PHẨM, DỮ LIỆU HÓA, CÂN BẰNG &amp; HỒ SƠ CLEAN-ROOM (1.1 → 1.4)</h2>
+  <p>Chứng minh khối lượng tính năng vượt chuẩn ≥ 5 PCU, dữ liệu hóa 17 tệp JSON, cân bằng sinh tồn và đóng gói GitHub Release v1.2.0.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 1.1 — Tổng quan Sản phẩm, Hai trục Chế độ × Độ khó &amp; 8 Use Cases Cốt lõi</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 8 PCU (&ge; 5 PCU)</span>
+  </div>
+  <p><strong>MiniNecesse (v2026)</strong> là trò chơi sinh tồn – khai thác – nông trại – chế tạo – xây dựng khu định cư – đánh Boss góc nhìn 2D Top-Down lấy cảm hứng từ <em>Necesse</em>. Hệ thống thiết kế hai trục độc lập trực giao: <strong>Chế độ Thế giới</strong> (<code>GameMode</code>: <code>Campaign</code> / <code>Endless</code>) × <strong>Độ khó</strong> (<code>Difficulty</code>: <code>Tutorial</code> / <code>Easy</code> / <code>Normal</code> / <code>Hard</code>).</p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:11%;">Use Case</th>
+        <th style="width:24%;">Tên Use Case (PCU)</th>
+        <th style="width:40%;">Mô tả Luồng nghiệp vụ &amp; Giá trị cho Người chơi</th>
+        <th style="width:25%;">Thành phần Thực thi Chính</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>UC1</strong></td><td>Chọn Chế độ, Map &amp; Độ khó</td><td>Main Menu chọn <code>Campaign</code> (5 đảo JSON) hoặc <code>Endless</code> (5 biome + <code>WorldSeed</code>) và 4 độ khó độc lập.</td><td><code>FrmMainMenu</code>, <code>SeededEndlessLevelGenerator</code></td></tr>
+      <tr><td><strong>UC2</strong></td><td>Khai thác &amp; Nông trại</td><td>Chặt cây, đào quặng Đồng/Sắt/Vàng, cuốc đất (<code>Till</code>), gieo 3 loại hạt giống, cây lớn theo thời gian thực để thu hoạch.</td><td><code>GameSession</code>, <code>FarmingSystem</code>, <code>CropRegistry</code></td></tr>
+      <tr><td><strong>UC3</strong></td><td>Chế tạo &amp; Túi đồ vô hạn <code>[C]</code></td><td>38 công thức JSON (<code>recipes.json</code>), kiểm tra bàn chế tạo 80px, Backpack vô hạn &amp; nút <code>Replace</code> gán nhanh 9 ô Hotbar (1W–3W khóa Vũ khí).</td><td><code>CraftingSystem</code>, <code>Inventory</code>, <code>CraftingOverlayPanel</code></td></tr>
+      <tr><td><strong>UC4</strong></td><td>Xây dựng &amp; Khu định cư <code>[V]</code></td><td>Đặt tường, cửa <code>WoodenDoor</code>, đuốc, rương <code>Chest</code>; kiểm nhà kín bằng BFS giới hạn, tuyển &amp; giao dịch NPC Miner/Hunter.</td><td><code>HousingValidator</code>, <code>SettlementManager</code>, <code>SettlerFSM</code></td></tr>
+      <tr><td><strong>UC5</strong></td><td>Chiến đấu, Giáp &amp; Boss</td><td>Tấn công cận chiến / bắn cung (Swept anti-tunneling), trang bị 3 ô giáp, 3 đợt tập kích ban đêm &amp; Boss Enrage &lt;30% HP.</td><td><code>RuleEngine</code>, <code>EquipmentLoadout</code>, <code>Boss</code>, <code>RaidWaveSpawner</code></td></tr>
+      <tr><td><strong>UC6</strong></td><td>Pause &amp; Cài đặt <code>[Esc]</code></td><td>Đóng băng mô phỏng, chỉnh Volume/Mute Win32 audio, tầm nhìn 1–8 chunks và cấu hình URL Bảng xếp hạng Online + Test kết nối.</td><td><code>GameStateMachine</code>, <code>FrmSettingsDialog</code>, <code>AudioManager</code></td></tr>
+      <tr><td><strong>UC7</strong></td><td>Lưu / Nạp Nguyên tử JSON</td><td>Lưu/tải toàn bộ thế giới hiện tại (mode, seed, armor, farm, chest, settlers, quests, weather, enemies) ra <code>Saves/save_slot_1.json</code>.</td><td><code>JsonSaveStorage</code>, <code>GameStateDTO</code></td></tr>
+      <tr><td><strong>UC8</strong></td><td>BXH Toàn cầu &amp; Replay sạch</td><td>40 bảng Top 10 (<code>2 Mode × 4 Độ khó × 5 Map</code>) đồng bộ Firebase giữa nhiều máy + hàng đợi offline; Replay trả hết Pool &amp; gỡ Event.</td><td><code>FirebaseHighScoreRepository</code>, <code>FrmHighScoresDialog</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 1.2 — Dữ liệu hóa 17 Tệp JSON Ngoài, Save/Load 100% &amp; Bảng xếp hạng Toàn cầu Dùng chung</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 17 JSON &amp; Firebase Sync</span>
+  </div>
+  <p>Toàn bộ tham số cân bằng, công thức, bản đồ và cấu hình bảng xếp hạng được tách hoàn toàn ra <strong>17 tệp JSON</strong> tại <code>src/MiniNecesse.Data/DataAssets/</code> (được nhúng sẵn làm EmbeddedResource trong <code>MiniNecesse.Data.csproj</code> và tự trích xuất bằng <code>JsonLevelLoader.EnsureBundledAssetsExist</code> khi chạy file <code>.exe</code> đơn lẻ mà không ghi đè file người dùng tự sửa):</p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">Nhóm Dữ liệu</th>
+        <th style="width:36%;">Danh sách Tệp JSON (17 tệp)</th>
+        <th style="width:42%;">Tham số Nạp động &amp; Kiểm tra Schema</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Bản đồ &amp; Thế giới</strong></td><td><code>island_01..05.json</code> (5), <code>endless_biomes.json</code> (5 biome)</td><td>Kích thước 320×320, số ngày Campaign (3–5), sóng quái, chỉ số Boss, tham số sinh 5 quần xã Endless.</td></tr>
+      <tr><td><strong>Chế tạo &amp; Sinh tồn</strong></td><td><code>recipes.json</code> (38 CT), <code>foods.json</code> (9), <code>crops.json</code> (3)</td><td>Nguyên liệu, cờ <code>requiresWorkbench</code>, hồi HP/Đói, Buff tốc độ/công/thủ/regen, thời gian sinh trưởng cây trồng.</td></tr>
+      <tr><td><strong>Trang bị &amp; Cân bằng</strong></td><td><code>config.json</code>, <code>armor.json</code> (9), <code>difficulties.json</code> (4), <code>loot_tables.json</code> (13)</td><td><code>fixedDeltaTime</code>, tốc chạy <code>165.0</code>, tỷ lệ đói <code>0.52</code>, chỉ số DEF 3 ô giáp, hệ số 4 độ khó, xác suất rơi đồ.</td></tr>
+      <tr><td><strong>Định cư, Quest &amp; BXH</strong></td><td><code>settlers.json</code> (2 nghề/8 tên), <code>quests.json</code> (4), <code>tutorial_steps.json</code> (5), <code>leaderboard.json</code></td><td>Chi phí tuyển &amp; bảng đổi đồ Settler, 4 nhiệm vụ, 5 bước hướng dẫn HUD, cấu hình Firebase URL / <code>rootPath</code> / timeout.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Save/Load Nguyên tử 100% (<code>GameStateDTO</code>)</h4>
+      <ul class="compact">
+        <li><code>JsonSaveStorage</code> ghi qua file tạm <code>.tmp</code> rồi đổi tên nguyên tử sang <code>Saves/save_slot_1.json</code> (chống hỏng file khi tắt đột ngột).</li>
+        <li>Lưu trọn vẹn: <code>Version</code> (<code>2026.1</code>), <code>GameMode</code>, <code>WorldSeed</code>, <code>Difficulty</code>, <code>Weather</code>, <code>TutorialStepIndex</code>, <code>PlayerSnapshot</code> (HP, Đói, Giáp 3 ô, 9 ô Hotbar, Túi đồ vô hạn), <code>Resources</code>, <code>Structures</code> (gồm kho <code>Chest</code>), <code>FarmPlots</code>, <code>Settlers</code>, <code>Enemies</code>, <code>Animals</code>, <code>Quests</code>.</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>BXH Toàn cầu Dùng chung (<code>FirebaseHighScoreRepository</code>)</h4>
+      <ul class="compact">
+        <li>Khắc phục hạn chế lưu cục bộ từng máy: áp dụng <strong>Decorator Pattern</strong> bọc <code>JsonHighScoreRepository</code>, đồng bộ 40 bucket (<code>&lt;Mode&gt;_&lt;Diff&gt;_&lt;MapKey&gt;</code>) qua Firebase Realtime Database REST API.</li>
+        <li>Mất mạng tự xếp hàng vào <code>Saves/highscore_pending.json</code> và đẩy bù tự động khi có mạng; rule <code>docs/firebase_database_rules.json</code> (<code>!data.exists()</code>) chống sửa/xóa điểm &amp; chống trùng lặp.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 1.3 — Chiều sâu Nội dung, Cân bằng 5 Đảo Campaign &amp; 4 Độ khó</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Cân bằng kiểm chứng</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Đảo Campaign (320×320)</th>
+        <th style="width:7%;" class="center">Ngày</th>
+        <th style="width:30%;">Quái đặc trưng (3 Waves)</th>
+        <th style="width:16%;">Boss Cuối</th>
+        <th style="width:12%;" class="center">HP / DMG / SPD</th>
+        <th style="width:11%;">Enrage (&lt;30%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>ISLAND_01</code> · Greenwood (Forest)</td><td class="center">3</td><td>Slime, ZombieRaider, Archer, StoneGolem</td><td>King Slime</td><td class="center">280 / 16 / 120</td><td>Melee + Volley</td></tr>
+      <tr><td><code>ISLAND_02</code> · Copper Hills (Rocky)</td><td class="center">3</td><td>Slime, Archer, OrcBrute, StoneGolem</td><td>Forest Guardian</td><td class="center">360 / 20 / 122</td><td>Melee + Volley</td></tr>
+      <tr><td><code>ISLAND_03</code> · Murkwood (Swamp)</td><td class="center">4</td><td>SwampZombie, OrcBrute, DarkMage</td><td>Swamp Witch</td><td class="center">420 / 22 / 125</td><td>Ranged + Volley</td></tr>
+      <tr><td><code>ISLAND_04</code> · Frostpeak (Snowlands)</td><td class="center">4</td><td>FrostRaider, OrcBrute, DarkMage</td><td>Cryo Golem</td><td class="center">500 / 26 / 124</td><td>Heavy Enrage</td></tr>
+      <tr><td><code>ISLAND_05</code> · Shadow Citadel (Dark)</td><td class="center">5</td><td>FrostRaider, StoneGolem, OrcBrute, DarkMage</td><td>Shadow Lord</td><td class="center">640 / 30 / 128</td><td>Heavy Enrage</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hệ số 4 Độ khó (<code>difficulties.json</code>) &amp; Sinh tồn:</strong> <code>Tutorial</code> (0.00× dmg nhận — bất tử, 0.75× HP quái/Raid + 5 bước Guide HUD), <code>Easy</code> (0.85× dmg nhận, 0.80× HP quái, 0.75× dmg quái/Raid), <code>Normal</code> (1.00× chuẩn), <code>Hard</code> (1.30× dmg nhận, 1.35× HP &amp; dmg quái, 1.50× Raid). Thanh đói giảm <code>0.9/s</code> (<code>config.json</code>), tốc chạy gốc <code>165.0</code> giảm tuyến tính tối thiểu <code>0.52×</code> (~85.8, thấp hơn Boss 120–128 khi đói nặng) và mất <code>3 HP</code> mỗi <code>2.5s</code> khi cạn đói.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 1.4 — Đóng gói Clean-room, Tài liệu Đồng bộ &amp; Lịch sử Git Thực chất</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 45+ Commits &amp; CI v1.2.0</span>
+  </div>
+  <ul class="compact">
+    <li><strong>Build &amp; Chạy sạch ≤ 3 phút:</strong> Toàn bộ Solution <code>MiniNecesse_LVT_v2026.sln</code> (.NET 8.0) biên dịch Release <strong>0 Errors, 0 Warnings</strong> qua <code>dotnet build</code>, chạy 76 test qua <code>dotnet test</code>, đóng gói file <code>.exe</code> độc lập qua <code>dotnet publish</code>.</li>
+    <li><strong>CI/CD &amp; Release v1.2.0:</strong> Workflow <code>.github/workflows/release.yml</code> tự động test, publish self-contained single-file và phát hành <code>MiniNecesse-v1.2.0-win-x64.exe</code> &amp; <code>MiniNecesse-v1.2.0-win-x64-portable.zip</code> tại GitHub Releases.</li>
+    <li><strong>Git &amp; Tài liệu:</strong> <code>.gitignore</code> lọc sạch <code>bin/</code>, <code>obj/</code>, <code>publish/</code>, <code>Saves/</code>, <code>.vs/</code>; hơn <strong>45 commits</strong> phân nhánh rõ ràng từ 19/11/2026 tới 10/12/2026; đầy đủ <code>README.md</code>, <code>AUDIT_REPORT.md</code>, <code>TRACEABILITY_A_B.md</code>, <code>ONLINE_LEADERBOARD_SETUP.md</code>, <code>class_diagram.puml</code>, <code>state_diagram.puml</code>, <code>sequence_diagram.puml</code>.</li>
+  </ul>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PHẦN II: MINH CHỨNG 2.1 -> 2.4                                        -->
+<!-- ===================================================================== -->
+<div class="part-banner">
+  <h2>PHẦN II — TRẢI NGHIỆM UI/UX, ĐỘ ỔN ĐỊNH, HIỆU NĂNG 60 FPS &amp; CLEAN CODE (2.1 → 2.4)</h2>
+  <p>Giao diện WinForms DoubleBuffered, sửa triệt để lỗi tràn chữ HUD theo DPI, âm thanh Win32 PCM, kiểm toán 0 leak &amp; profiling 60 FPS.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 2.1 — Giao diện Điều hướng, HUD Pixel-DPI, Âm thanh Win32 &amp; Bảng xếp hạng GDI+</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0 Cấp phát Paint</span>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Đồ họa Pixel-Art &amp; Khắc phục Tràn HUD theo DPI</h4>
+      <ul class="compact">
+        <li><code>SpriteAtlasCache</code> vẽ sprite nhiều lớp, hỗ trợ hiệu ứng vung vũ khí/cung, số sát thương/hồi máu nổi (<code>VisualEffectsPool</code>).</li>
+        <li>Nâng cấp <code>RenderResourceCache</code> chuyển font HUD sang <code>GraphicsUnit.Pixel</code>, bổ sung <code>HudSingleLineFormat</code> / <code>HudWrapFormat</code>, tách dòng hướng dẫn phím thành 2 dòng gọn trong panel <code>344×176 px</code> (rút gọn tiêu đề Endless <code>Endless: Biome #Seed [Diff]</code>) — kiểm đo 13/13 chuỗi đều lọt khung (<code>Fits=True</code>).</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>Âm thanh Thời gian thực &amp; BXH Vector (<code>UiTheme</code>)</h4>
+      <ul class="compact">
+        <li><code>WaveOutAudioEngine</code> &amp; <code>ProceduralSoundBank</code> hòa âm PCM 22.05 kHz qua Win32 <code>winmm.dll</code> (0 thư viện ngoài): 3 BGM theo pha (<code>bgm_day</code>, <code>bgm_night</code>, <code>bgm_boss</code>) + &gt;20 SFX theo từng công cụ (rìu, cuốc, kiếm, cung, ăn uống, mặc giáp).</li>
+        <li><code>FrmHighScoresDialog</code> + <code>LeaderboardCanvasControl</code> vẽ huy chương Top 3 vector, đánh dấu bản ghi mới, tải async không đơ UI với nút <code>Refresh [F5]</code> và đèn trạng thái <code>Global Live / Offline Cache</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 2.2 — Độ ổn định End-to-End, Chống lỗi Gameplay &amp; 3 CustomException</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0 Empty Catch</span>
+  </div>
+  <p>Xuyên suốt quá trình chơi từ Menu → Campaign/Endless → Pause/Save/Load → Victory/GameOver → Replay liên tiếp, hệ thống đảm bảo <strong>0 crash</strong>, <strong>0 <code>catch {}</code> rỗng</strong> và không lộ stack trace ra UI. Tách biệt 3 ngoại lệ chuyên miền trong <code>src/MiniNecesse.Core/Exceptions/</code>:</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Lớp CustomException</th>
+        <th style="width:36%;">Điều kiện Kích hoạt</th>
+        <th style="width:36%;">Cơ chế Bắt &amp; Phục hồi An toàn</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>InvalidLevelDataException</code></td><td>File JSON bản đồ, công thức, độ khó thiếu trường bắt buộc hoặc kích thước/chỉ số âm.</td><td><code>JsonLevelLoader</code> kiểm tra trước khi tạo màn; <code>FrmGamePlay</code> báo hộp thoại lỗi rõ ràng và quay về Menu an toàn.</td></tr>
+      <tr><td><code>SaveCorruptedException</code></td><td>File <code>save_slot_*.json</code> bị sửa hỏng cú pháp JSON hoặc sai schema khi người chơi tải lại.</td><td><code>JsonSaveStorage</code> bọc <code>JsonException</code>; hộp thoại thông báo lịch sự không làm văng ứng dụng.</td></tr>
+      <tr><td><code>InsufficientMaterialException</code></td><td>Gọi <code>CraftingSystem.CraftOrThrow</code> khi thiếu nguyên liệu hoặc đứng ngoài bán kính Workbench (80px).</td><td>Giao diện <code>CraftingOverlayPanel</code> khóa nút <code>Craft</code> sẵn và hiển thị lý do, đồng thời Core vẫn chặn tuyệt đối ở tầng nghiệp vụ.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 2.3 — Số liệu Profiling Thực tế (Trước / Sau Tối ưu) Đạt chuẩn 60 FPS (&le; 16.67 ms)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0.0 B/frame in Paint</span>
+  </div>
+  <p>Đo thực tế trên bản Release <code>1024×680</code> (đảo <code>ISLAND_01</code> 320×320, <code>ViewDistance=3</code> = 49 chunks loaded) bằng <code>Stopwatch</code>, <code>GC.GetAllocatedBytesForCurrentThread()</code> và <code>GetGuiResources</code> (chi tiết tại <code>docs/AUDIT_REPORT.md</code>):</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:29%;">Hạng mục Đo (Release)</th>
+        <th style="width:25%;">Trước Tối ưu (Baseline)</th>
+        <th style="width:26%;">Sau Tối ưu (Hiện tại)</th>
+        <th style="width:20%;">Mức Cải thiện</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. <code>GameSession.Update</code></strong> (19 AI)</td><td>Mean 0.135 ms / Max 1.939 ms / 280.7 B</td><td>Mean <strong>0.120 ms</strong> / Max <strong>0.367 ms</strong> / <strong>24.5 B</strong></td><td>Max <strong>-81%</strong>, Alloc <strong>-91.3%</strong></td></tr>
+      <tr><td><strong>2. <code>18-Enemy Chase AI</code></strong> (sau tường)</td><td>P95 0.438 ms / Max 2.141 ms / 3,375 B</td><td>P95 <strong>0.021 ms</strong> / Max <strong>0.296 ms</strong> / <strong>330 B</strong></td><td>P95 nhanh <strong>20.7×</strong>, Alloc <strong>-90%</strong></td></tr>
+      <tr><td><strong>3. <code>TopDownRenderer</code> — Ban ngày</strong></td><td>Mean 11.70 ms / P95 13.45 ms / 1,880 B</td><td>Mean <strong>5.89 ms</strong> / P95 <strong>6.77 ms</strong> / <strong>0.0 B</strong></td><td>Nhanh <strong>2.0×</strong>, <strong>0 GC Paint</strong></td></tr>
+      <tr><td><strong>4. <code>TopDownRenderer</code> — Ban đêm (12 Đuốc)</strong></td><td>Mean 16.27 ms / P95 <strong>18.94 ms</strong> / 8,002 B</td><td>Mean <strong>10.33 ms</strong> / P95 <strong>12.58 ms</strong> / <strong>0.0 B</strong></td><td>Đạt chuẩn <strong>60 FPS</strong>, <strong>0 GC Paint</strong></td></tr>
+      <tr><td><strong>5. <code>CraftingOverlayPanel</code> ×10</strong></td><td><strong>+1,001 USER handles</strong> / +13 GDI</td><td><strong>-1 USER handle</strong> / +4 GDI</td><td><strong>Triệt tiêu 100% Handle Leak</strong></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Kỹ thuật tối ưu &amp; 0 hardcode:</strong> Nạp toàn bộ asset qua đường dẫn tương đối <code>DataAssets/</code>; sử dụng <code>ChunkTerrainCache</code> (Bitmap <code>Format32bppRgb</code> 1:1 kèm LRU 32 chunk), <code>NightLightmapRenderer</code> (lưới 16px gộp span ngang thay Bilinear chậm), <code>ObjectPool&lt;Projectile&gt;</code> &amp; <code>ObjectPool&lt;DroppedItem&gt;</code>, và cache chuỗi HUD theo dirty key.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 2.4 — Clean Code, Chuẩn C# &amp; Quản lý Vòng đời Tài nguyên</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0 Leak &amp; 0 LINQ Hot-Loop</span>
+  </div>
+  <ul class="compact">
+    <li><strong>Quy ước chuẩn &amp; DRY:</strong> Tuân thủ PascalCase cho lớp/phương thức, camelCase cho tham số, <code>_camelCase</code> cho trường private; tách hàm gọn gàng và hợp nhất xử lý biến thiên qua cấu hình/mapping (không lặp logic giữa các bảng hay overlay).</li>
+    <li><strong>0 LINQ trong vòng lặp nóng:</strong> Toàn bộ <code>Core</code> và <code>Rendering</code> dùng vòng lặp <code>for</code> đánh chỉ số trên danh sách cache sẵn; mọi tài nguyên GDI+ (<code>Font</code>, <code>SolidBrush</code>, <code>Pen</code>, <code>GraphicsPath</code>, <code>Bitmap</code>), mạng (<code>HttpClient</code>, <code>SemaphoreSlim</code>, <code>CancellationTokenSource</code>) và event subscription (<code>-=</code>) đều giải phóng tường minh trong <code>Dispose()</code> / <code>OnFormClosing()</code>.</li>
+  </ul>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PHẦN III: MINH CHỨNG 3.1 -> 3.3                                       -->
+<!-- ===================================================================== -->
+<div class="part-banner">
+  <h2>PHẦN III — PHÂN RÃ LUẬT CHƠI, MÔ HÌNH MIỀN &amp; THUẬT TOÁN LÕI (3.1 → 3.3)</h2>
+  <p>Game Loop 60 Hz tất định, RuleEngine tập trung bất biến, mô hình miền 140 file thuần C# và 4 thuật toán phi tầm thường.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 3.1 — Tách biệt Luật chơi (<code>RuleEngine</code>) &amp; Vòng lặp Cố định <code>GameLoopController</code></h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0 Luật ẩn trong UI</span>
+  </div>
+  <p>Tầng UI (<code>FrmGamePlay</code>) chỉ đo thời gian khung hình và chuyển đầu vào; mọi quy tắc điểm thưởng (<code>HARVEST_SCORE = 5</code>, <code>CRAFT_SCORE = 15</code>, <code>ENEMY_KILL_SCORE = 50</code>, <code>BOSS_KILL_SCORE = 500</code>, <code>ISLAND_CLEAR_BONUS = 300</code>), xử lý va chạm/cận chiến và điều kiện thắng/thua nằm tập trung tại <code>RuleEngine.cs</code>, còn nhịp mô phỏng cố định <code>1/60s</code> do <code>GameLoopController.cs</code> điều khiển:</p>
+<pre><code>// src/MiniNecesse.Core/Rules/GameLoopController.cs — Fixed Timestep &amp; Render Interpolation
+float clampedDelta = MathF.Min(frameDeltaTime, MAX_FRAME_DELTA); // MAX_FRAME_DELTA = 0.25f (chống spiral-of-death)
+_accumulator += clampedDelta;
+while (_accumulator &gt;= _fixedDeltaTime &amp;&amp; stepsExecuted &lt; MAX_STEPS_PER_FRAME) // 1/60s, tối đa 6 bước/frame
+{
+    _fixedUpdate(_fixedDeltaTime);
+    _accumulator -= _fixedDeltaTime;
+    _totalFixedSteps++;
+    stepsExecuted++;
+}
+// src/MiniNecesse.Core/Rules/RuleEngine.cs — Phân xử thắng/thua (Thử nghiệm biến thiên Δ chỉ sửa đúng hàm này)
+public GameState EvaluateOutcome(Player player, bool bossDefeated) =&gt;
+    !player.IsAlive ? GameState.GameOver : (bossDefeated ? GameState.Victory : GameState.Playing);</code></pre>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 3.2 — Mô hình Miền Thực chất (140 File Core, 19 Interface, 19 Enum, Value Objects)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Giàu hành vi (0 Anemic)</span>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Phân cấp Thực thể &amp; Vật phẩm Đa hình</h4>
+      <ul class="compact">
+        <li><code>Entity</code> (abstract: <code>Id</code>, <code>Position</code>, <code>PreviousPosition</code>, <code>GetInterpolatedPosition</code>, <code>GetBounds</code>) → <code>Character</code> (HP, tốc độ, di chuyển, sát thương) → <code>Player</code>, <code>Enemy</code> → <code>Boss</code>, <code>Animal</code>, <code>Settler</code>; cùng <code>ResourceNode</code>, <code>Structure</code>, <code>Projectile</code>, <code>DroppedItem</code>.</li>
+        <li><code>Item</code> (abstract) với <strong>7 lớp con đa hình</strong>: <code>WeaponItem</code>, <code>ToolItem</code>, <code>ConsumableItem</code>, <code>MaterialItem</code>, <code>StructureItem</code>, <code>SeedItem</code>, <code>ArmorItem</code> tự quyết định hành vi qua <code>TryUse()</code> và <code>ApplyHotbarSelection()</code>.</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>Hệ thống Miền &amp; Value Objects Bất biến</h4>
+      <ul class="compact">
+        <li><strong>Miền nghiệp vụ:</strong> <code>Inventory</code>, <code>EquipmentLoadout</code>, <code>CraftingSystem</code>, <code>FarmingSystem</code>, <code>SettlementManager</code>, <code>WeatherSystem</code>, <code>QuestSystem</code>, <code>DayNightCycle</code>, <code>LootTableRegistry</code>, <code>PlayerBuffManager</code>.</li>
+        <li><strong>Value Objects (<code>readonly struct</code> / <code>record</code>):</strong> <code>Vector2D</code>, <code>RectF</code>, <code>GridPoint</code>, <code>ChunkCoord</code>, <code>CollisionInfo</code>, <code>DifficultyProfile</code>, <code>HighScoreEntry</code>.</li>
+        <li><strong>19 Enums chuẩn miền:</strong> <code>GameState</code>, <code>GameMode</code>, <code>Difficulty</code>, <code>WeatherType</code>, <code>TileType</code>, <code>ArmorSlot</code>, <code>SettlerProfession</code>, <code>SettlerState</code>, <code>LeaderboardSyncStatus</code>...</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 3.3 — 4 Thuật toán Lõi Phi tầm thường &amp; Ranh giới Input/UI (<code>IInputProvider</code>)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Phân tích Ca biên &amp; Big-O</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:23%;">Thuật toán &amp; Lớp</th>
+        <th style="width:14%;" class="center">Độ phức tạp</th>
+        <th style="width:35%;">Cơ chế Thực thi &amp; Tối ưu</th>
+        <th style="width:28%;">Xử lý Ca biên (Δ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. A* có Ngân sách</strong><br/><code>AStarPathfinder</code> + <code>PathfindingCoordinator</code></td><td class="center"><code>O(E log V)</code></td><td>Heuristic Manhattan, <code>DEFAULT_MAX_NODE_ITERATIONS = 250</code>, ngân sách <code>3</code> repath/tick, Ring-Cache <code>64</code> slot theo <code>StructureVersion</code> + stagger cooldown.</td><td>Đích bị tường vây kín → trả fallback xác định <code>BlockingWallTile</code> để quái phá tường mở đường.</td></tr>
+      <tr><td><strong>2. Spatial Hash &amp; Swept AABB</strong><br/><code>SpatialHashGrid&lt;T&gt;</code> + <code>CollisionDetector</code></td><td class="center"><code>O(k + m)</code></td><td>Broad-phase lưới ô vuông tự cắt tỉa khi vượt <code>512</code> bucket; tách trục X/Y <code>SKIN_EPSILON = 0.01f</code> chống kẹt góc.</td><td>Đạn bay nhanh → <code>TryAdvanceProjectileSwept</code> chia tối đa <code>16</code> sub-step chống xuyên tường (tunneling).</td></tr>
+      <tr><td><strong>3. Bounded BFS Nhà kín</strong><br/><code>HousingValidator</code></td><td class="center"><code>O(A)</code></td><td>Flood-fill dùng buffer tái sử dụng (0 GC) trong giới hạn <code>MIN = 6</code> đến <code>MAX = 120</code> ô nội thất; kiểm tường bao, cửa &amp; đuốc.</td><td>Phòng nhiều cửa khử trùng qua <code>_countedDoors</code>; phòng hở vượt &gt;120 ô ngắt sớm không treo CPU.</td></tr>
+      <tr><td><strong>4. FBM Endless &amp; Streaming</strong><br/><code>SeededEndlessLevelGenerator</code> + <code>ChunkManager</code></td><td class="center"><code>O(C)</code> / chunk</td><td>3-octave FBM noise sinh bản đồ 384×384 (576 chunks, 5 biome) tất định theo <code>WorldSeed</code>; stream 1–8 chunks quanh người chơi.</td><td>Cùng Seed + Map tái tạo thế giới giống hệt 100%; thực thể thuộc chunk bị unload tự ngủ (hibernate).</td></tr>
+    </tbody>
+  </table>
+  <div class="callout good">
+    <strong>Ranh giới Input/UI tuyệt đối:</strong> Trong toàn bộ 140 file <code>MiniNecesse.Core</code> có <strong>0</strong> lệnh đọc phím hoặc chuột WinForms. Mọi thao tác đi qua giao diện <code>IInputProvider</code>: khi chạy thật dùng <code>WinFormsInputAdapter</code>, khi chạy test tự động dùng <code>MockInputProvider</code>.
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PHẦN IV: MINH CHỨNG 4.1 -> 4.6                                        -->
+<!-- ===================================================================== -->
+<div class="part-banner">
+  <h2>PHẦN IV — MÔ HÌNH HÓA UML 2.5, KIẾN TRÚC 3 TẦNG, BẤT BIẾN, SOLID &amp; DESIGN PATTERNS (4.1 → 4.6)</h2>
+  <p>Sơ đồ UML chuẩn hóa, kiểm toán dependency 0% UI trong Core, bảo vệ bất biến, 5 nguyên lý SOLID và 6 mẫu GoF thuộc đủ 3 nhóm.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 4.1 — Sơ đồ Lớp UML 2.5 (Đủ 6 Quan hệ, Multiplicity &amp; Phản biện Abstract vs Interface)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0 Lớp ma · 0 Drift</span>
+  </div>
+  <div class="diagram-box">
+    <svg width="100%" viewBox="0 0 760 225" xmlns="http://www.w3.org/2000/svg" style="max-height:205px;">
+      <defs>
+        <marker id="arrow-inherit" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/></marker>
+        <marker id="arrow-comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#0f172a"/></marker>
+        <marker id="arrow-aggr" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/></marker>
+        <marker id="arrow-assoc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+      </defs>
+      <!-- Entities -->
+      <rect x="10" y="10" width="150" height="54" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+      <text x="85" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">&lt;&lt;abstract&gt;&gt; Entity</text>
+      <line x1="10" y1="31" x2="160" y2="31" stroke="#93c5fd"/>
+      <text x="16" y="43" font-size="8" fill="#1e293b">- _id, _position, _prevPos</text>
+      <text x="16" y="55" font-size="8" fill="#1e293b">+ GetBounds(), Update(dt)</text>
+
+      <rect x="10" y="84" width="150" height="58" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+      <text x="85" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">&lt;&lt;abstract&gt;&gt; Character</text>
+      <line x1="10" y1="105" x2="160" y2="105" stroke="#93c5fd"/>
+      <text x="16" y="117" font-size="8" fill="#1e293b">+ CurrentHp, MaxHp, IsAlive</text>
+      <text x="16" y="129" font-size="8" fill="#1e293b">+ TakeDamage(), Move()</text>
+      <line x1="85" y1="84" x2="85" y2="65" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arrow-inherit)"/>
+
+      <rect x="10" y="164" width="70" height="48" rx="4" fill="#f8fafc" stroke="#475569"/>
+      <text x="45" y="180" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Player</text>
+      <text x="15" y="194" font-size="7.5" fill="#334155">+ Hunger</text>
+      <text x="15" y="205" font-size="7.5" fill="#334155">+ Buffs</text>
+      <line x1="45" y1="164" x2="65" y2="143" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arrow-inherit)"/>
+
+      <rect x="90" y="164" width="76" height="48" rx="4" fill="#f8fafc" stroke="#475569"/>
+      <text x="128" y="180" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Enemy / Boss</text>
+      <text x="95" y="194" font-size="7.5" fill="#334155">+ IsBoss</text>
+      <text x="95" y="205" font-size="7.5" fill="#334155">+ Enrage&lt;30%</text>
+      <line x1="128" y1="164" x2="105" y2="143" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arrow-inherit)"/>
+
+      <!-- GameSession -->
+      <rect x="235" y="76" width="215" height="82" rx="5" fill="#fefce8" stroke="#ca8a04" stroke-width="1.4"/>
+      <text x="342" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#854d0e">GameSession (Orchestrator)</text>
+      <line x1="235" y1="98" x2="450" y2="98" stroke="#fde047"/>
+      <text x="242" y="111" font-size="8" fill="#1e293b">*-- GameStateMachine, RuleEngine, ChunkManager</text>
+      <text x="242" y="123" font-size="8" fill="#1e293b">*-- FarmingSystem, Settlement, Weather, Quests</text>
+      <text x="242" y="135" font-size="8" fill="#1e293b">o-- IHudObserver, ObjectPool, PathfindingCoord</text>
+      <text x="242" y="149" font-size="8" fill="#1e293b">+ Update(dt), TryCraft(), CreateSnapshot()</text>
+
+      <!-- Interfaces & Patterns -->
+      <rect x="235" y="10" width="215" height="46" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2"/>
+      <text x="342" y="25" text-anchor="middle" font-size="9" font-weight="700" fill="#166534">&lt;&lt;interfaces&gt;&gt; Domain Contracts</text>
+      <text x="243" y="38" font-size="7.8" fill="#1e293b">IDamageable, IWeapon, IAIStrategy, IGameState</text>
+      <text x="243" y="50" font-size="7.8" fill="#1e293b">IHudObserver, IDamageMitigationStrategy</text>
+
+      <rect x="235" y="176" width="215" height="38" rx="4" fill="#f8fafc" stroke="#64748b"/>
+      <text x="342" y="191" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">IslandLevel *-- WorldChunk *-- Tile</text>
+      <text x="243" y="205" font-size="7.8" fill="#334155">Tile --&gt; TileDataFlyweight (Flyweight Pattern)</text>
+      <line x1="342" y1="158" x2="342" y2="176" stroke="#0f172a" stroke-width="1.2" marker-start="url(#arrow-comp)"/>
+
+      <!-- Layer 1 App & Layer 3 Data -->
+      <rect x="520" y="10" width="230" height="72" rx="5" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.2"/>
+      <text x="635" y="26" text-anchor="middle" font-size="9.5" font-weight="700" fill="#581c87">&lt;&lt;Layer 1 · App&gt;&gt; Program / FrmGamePlay</text>
+      <line x1="520" y1="32" x2="750" y2="32" stroke="#e9d5ff"/>
+      <text x="528" y="45" font-size="8" fill="#1e293b">- _input : IInputProvider (WinFormsInputAdapter)</text>
+      <text x="528" y="57" font-size="8" fill="#1e293b">- _renderer : TopDownRenderer (0 GC Paint)</text>
+      <text x="528" y="69" font-size="8" fill="#1e293b">- _repo : IOnlineHighScoreRepository (DI)</text>
+      <line x1="520" y1="48" x2="450" y2="95" stroke="#334155" stroke-width="1.2" marker-end="url(#arrow-assoc)"/>
+
+      <rect x="520" y="102" width="230" height="110" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.2"/>
+      <text x="635" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9a3412">&lt;&lt;Layer 3 · Data&gt;&gt; Persistence</text>
+      <line x1="520" y1="124" x2="750" y2="124" stroke="#fed7aa"/>
+      <text x="528" y="138" font-size="8" fill="#1e293b">+ JsonLevelLoader (17 JSON) : ILevelLoader</text>
+      <text x="528" y="151" font-size="8" fill="#1e293b">+ JsonSaveStorage (DTO) : ISaveStorage</text>
+      <text x="528" y="164" font-size="8" fill="#1e293b">+ FirebaseHighScoreRepository (Decorator)</text>
+      <text x="528" y="177" font-size="8" fill="#1e293b">   wraps JsonHighScoreRepository</text>
+      <text x="528" y="190" font-size="8" fill="#1e293b">+ LeaderboardConfig (URL Normalization)</text>
+      <text x="528" y="203" font-size="7.6" fill="#9a3412">Realizes Core Interfaces (&lt;|..) — DIP</text>
+      <line x1="520" y1="142" x2="450" y2="122" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#arrow-assoc)"/>
+      <line x1="235" y1="115" x2="160" y2="115" stroke="#0f172a" stroke-width="1.2" marker-start="url(#arrow-aggr)"/>
+      <line x1="160" y1="35" x2="235" y2="35" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#arrow-inherit)"/>
+    </svg>
+    <div class="diagram-caption">Hình 1 — Sơ đồ Lớp UML 2.5 Tổng quan (khớp 100% <code>docs/class_diagram.puml</code>: 128 class/record/struct, 19 interface).</div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">Quan hệ UML 2.5</th>
+        <th style="width:10%;" class="center">Ký hiệu</th>
+        <th style="width:45%;">Ánh xạ Trực tiếp trong Mã nguồn (Core / Data / App)</th>
+        <th style="width:23%;">Ngữ nghĩa Vòng đời</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1. Kế thừa (Inheritance)</td><td class="center"><code>&lt;|--</code></td><td><code>Entity &lt;-- Character &lt;-- Player / Enemy / Boss / Settler</code>; <code>Item &lt;-- 7 lớp con</code></td><td>Tái sử dụng trạng thái &amp; đa hình</td></tr>
+      <tr><td>2. Hiện thực (Realization)</td><td class="center"><code>&lt;|..</code></td><td><code>IAIStrategy</code>, <code>IGameState</code>, <code>IWeapon</code>, <code>ILevelLoader</code>, <code>ILevelGenerator</code>, <code>IOnlineHighScoreRepository</code></td><td>Thực thi hợp đồng hành vi</td></tr>
+      <tr><td>3. Hợp thành (Composition)</td><td class="center"><code>*--</code></td><td><code>IslandLevel *-- Tile</code>; <code>GameSession *-- GameStateMachine / RuleEngine / ChunkManager</code></td><td>Tạo &amp; hủy nội bộ cùng Whole</td></tr>
+      <tr><td>4. Tụ hợp (Aggregation)</td><td class="center"><code>o--</code></td><td><code>Player o-- Inventory / EquipmentLoadout</code>; <code>SettlementManager o-- Settler</code></td><td>Tham chiếu ngoài, sống độc lập</td></tr>
+      <tr><td>5. Kết hợp (Association)</td><td class="center"><code>--&gt;</code></td><td><code>Enemy --&gt; IAIStrategy</code>; <code>Tile --&gt; TileDataFlyweight</code>; <code>FirebaseHighScoreRepository --&gt; IHighScoreRepository</code></td><td>Giữ tham chiếu có hướng (Decorator)</td></tr>
+      <tr><td>6. Phụ thuộc (Dependency)</td><td class="center"><code>..&gt;</code></td><td><code>SettlementManager ..&gt; HousingValidator</code>; <code>MeleeChaseStrategy ..&gt; AStarPathfinder</code></td><td>Dùng tạm thời qua tham số/hàm</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Phản biện (W) — Chọn <code>abstract class</code> vs <code>interface</code>:</strong> Dùng <code>abstract class</code> (<code>Entity</code>, <code>Character</code>, <code>Item</code>, <code>WeaponUpgradeDecorator</code>) khi các lớp con có quan hệ Is-A chặt, chia sẻ trường nội bộ (<code>_id</code>, <code>_currentHp</code>) và khóa bất biến; dùng <code>interface</code> (<code>IDamageable</code>, <code>IMovable</code>, <code>IHarvestable</code>, <code>IAIStrategy</code>) để cấp năng lực độc lập (cả <code>Character</code> và <code>ResourceNode</code> đều <code>IDamageable</code> dù không chung cha).</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 4.2 — Sơ đồ Trạng thái FSM &amp; Sequence Động (Kiểm chứng Call Stack)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Guard Trạng thái Cấm</span>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>3 State Machine Hoạt động (<code>docs/state_diagram.puml</code>)</h4>
+      <ul class="compact">
+        <li><strong>GameStateMachine:</strong> <code>MainMenu → Playing ↔ Paused [Esc]</code>; <code>Playing → Victory [IsBossDefeated]</code>; <code>Playing → GameOver [HP==0 &amp;&amp; !Tutorial]</code>. Guard chặn <code>Move/Attack/Harvest</code> khi Paused/Ended (Δ).</li>
+        <li><strong>EnemyFSM + Boss:</strong> <code>Idle ↔ Patrol → Chase [A*] → Attack → Enraged [Boss HP &lt; 30%] → Dead</code>.</li>
+        <li><strong>SettlerFSM:</strong> <code>Idle ↔ Work [Day] → ReturnHome [Night &amp;&amp; HasHome] / Flee [HP &lt; 50% &amp;&amp; Threat ≤ 96px]</code>.</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>Sequence 1 Tick 60 Hz &amp; BXH Firebase (<code>sequence_diagram.puml</code>)</h4>
+      <ul class="compact">
+        <li><code>FrmGamePlay Timer.Tick → GameLoopController.StepFrame(dt) → IInputProvider → GameSession.StepPlayingSimulation() → RuleEngine.EvaluateOutcome() → IHudObserver / TopDownRenderer(alpha)</code>.</li>
+        <li><strong>Sequence 3 (BXH):</strong> <code>Click Save Score → FirebaseHighScoreRepository.RecordScoreAsync()</code> (ghi cục bộ + <code>PUT</code> Firebase hoặc hàng đợi offline) → <code>FrmHighScoresDialog.OnShown()</code> nạp async Top 10 dùng chung.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 4.3 — Kiến trúc 3 Tầng Clean Architecture &amp; Kiểm toán <code>using</code></h3>
+    <span class="criterion-tag">[✓] ĐẠT — 0% UI/HTTP trong Core</span>
+  </div>
+  <div class="diagram-box">
+    <svg width="100%" viewBox="0 0 760 112" xmlns="http://www.w3.org/2000/svg" style="max-height:105px;">
+      <rect x="10" y="14" width="210" height="84" rx="5" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.4"/>
+      <text x="115" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#581c87">LAYER 1 · MiniNecesse.App (25 file)</text>
+      <text x="115" y="45" text-anchor="middle" font-size="8" fill="#334155">net8.0-windows (WinForms + GDI+)</text>
+      <text x="20" y="61" font-size="7.8" fill="#1e293b">• Forms, Views, TopDownRenderer</text>
+      <text x="20" y="73" font-size="7.8" fill="#1e293b">• WinFormsInputAdapter, WaveOutAudio</text>
+      <text x="20" y="85" font-size="7.8" fill="#1e293b">• Program.cs (Composition Root DI)</text>
+
+      <rect x="275" y="10" width="210" height="92" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+      <text x="380" y="27" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">LAYER 2 · MiniNecesse.Core (140 file)</text>
+      <text x="380" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#047857">net8.0 thuần · 0% WinForms/Drawing/HTTP</text>
+      <text x="285" y="55" font-size="7.8" fill="#1e293b">• 19 Interfaces (DIP), 19 Enums, Math</text>
+      <text x="285" y="67" font-size="7.8" fill="#1e293b">• Entities, Crafting, Settlement, World</text>
+      <text x="285" y="79" font-size="7.8" fill="#1e293b">• AI, Physics, RuleEngine, GameSession</text>
+      <text x="285" y="91" font-size="7.8" fill="#1e293b">• 6 GoF Patterns + ObjectPool + Loop</text>
+
+      <rect x="540" y="14" width="210" height="84" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+      <text x="645" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9a3412">LAYER 3 · MiniNecesse.Data (6 file + 17 JSON)</text>
+      <text x="645" y="45" text-anchor="middle" font-size="8" fill="#334155">net8.0 (JSON Persistence + Firebase REST)</text>
+      <text x="550" y="61" font-size="7.8" fill="#1e293b">• JsonLevelLoader : ILevelLoader</text>
+      <text x="550" y="73" font-size="7.8" fill="#1e293b">• JsonSaveStorage : ISaveStorage</text>
+      <text x="550" y="85" font-size="7.8" fill="#1e293b">• Firebase/JsonHighScoreRepository</text>
+
+      <line x1="220" y1="56" x2="275" y2="56" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow-assoc)"/>
+      <text x="247" y="49" text-anchor="middle" font-size="7.2" fill="#0f172a">gọi</text>
+      <line x1="540" y1="56" x2="485" y2="56" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrow-assoc)"/>
+      <text x="512" y="49" text-anchor="middle" font-size="7.2" fill="#0f172a">thực thi</text>
+    </svg>
+    <div class="diagram-caption">Hình 2 — Sơ đồ Kiến trúc 3 Tầng Clean Architecture (mọi mũi tên phụ thuộc chỉ hướng vào <code>MiniNecesse.Core</code>).</div>
+  </div>
+  <p><strong>Kiểm toán <code>using</code> &amp; Phản biện (W):</strong> Lệnh quét đệ quy toàn bộ 140 file nguồn trong <code>src/MiniNecesse.Core/</code> cho kết quả <strong>0</strong> tham chiếu <code>System.Drawing</code>, <code>System.Windows.Forms</code> hay <code>System.Net.Http</code>. Nếu viết luật chơi trực tiếp trong <code>Update()</code> của UI sẽ phá vỡ 3 điểm: (1) không thể chạy 76 unit test headless qua CLI vì dính Handle Win32; (2) gãy định thời cố định 60 Hz; (3) tạo "God Form" trộn lẫn vẽ GDI+ với nghiệp vụ.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 4.4 &amp; 4.5 — Đóng gói Bất biến, Đa hình LSP &amp; 5 Nguyên lý SOLID</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 5 Bất biến &amp; 5 SOLID</span>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Đóng gói Bất biến &amp; Đa hình LSP (4.4)</h4>
+      <ul class="compact">
+        <li><strong>5 Bất biến khóa chặt:</strong> <code>0 ≤ CurrentHp ≤ MaxHp</code>; <code>0 ≤ CurrentHunger ≤ MaxHunger</code>; <code>Score ≥ 0</code> (<code>AddScore</code> ném lỗi nếu âm); <code>0 ≤ Happiness ≤ 100</code>; chế độ <code>Tutorial</code> luôn nhận <code>0</code> sát thương kể cả khi cạn đói.</li>
+        <li><strong>Bảo vệ tập hợp &amp; LSP:</strong> Mọi danh sách trên <code>GameSession</code> trả về <code>IReadOnlyList&lt;T&gt;</code> cache sẵn (ngăn code ngoài gọi <code>.Clear()/.Add()</code>); <code>Item.TryUse()</code> và <code>IAIStrategy.Execute()</code> dùng Dynamic Binding thực chất (0 downcast, 0 override rỗng).</li>
+        <li><strong>Kịch bản hỏng (Δ):</strong> Nếu mở <code>public int CurrentHp { get; set; }</code>, mã ngoài có thể gán <code>-50</code> làm sai điều kiện chết và vượt ngưỡng Enrage <code>&lt;30%</code> của Boss.</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>Minh chứng 5 Nguyên lý SOLID (4.5)</h4>
+      <ul class="compact">
+        <li><strong>SRP:</strong> Tách <code>GameSession</code> với <code>RuleEngine</code>, <code>FarmingSystem</code>, <code>HousingValidator</code>, <code>PathfindingCoordinator</code>, <code>WeatherSystem</code>, <code>QuestSystem</code>.</li>
+        <li><strong>OCP:</strong> Mở rộng công thức/giáp/độ khó/biome mới chỉ bằng thêm JSON, hoặc thêm Strategy/Decorator mới không sửa code lõi.</li>
+        <li><strong>LSP:</strong> Mọi lớp con <code>Character</code>, <code>Item</code>, <code>IHighScoreRepository</code> thay thế hoàn hảo lớp/giao diện cha.</li>
+        <li><strong>ISP:</strong> 19 interface nhỏ theo vai trò (<code>IDamageable</code>, <code>IInputProvider</code>, <code>IOnlineHighScoreRepository</code>...).</li>
+        <li><strong>DIP/DI:</strong> Đổi <code>JsonSaveStorage ↔ InMemorySaveStorage</code> hoặc <code>JsonHighScoreRepository ↔ FirebaseHighScoreRepository</code> chỉ sửa 1 chỗ ở <code>Program.cs</code> (Δ).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 4.6 — 6 Mẫu Design Patterns GoF (Đủ cả 3 Nhóm) &amp; Phản biện Đánh đổi</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Creational · Structural · Behavioral</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:13%;">Nhóm GoF</th>
+        <th style="width:16%;">Mẫu Pattern</th>
+        <th style="width:36%;">Cài đặt Thực tế &amp; Đúng Vai trò</th>
+        <th style="width:35%;">Vấn đề Giải quyết &amp; Mở rộng Runtime (OCP)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Creational</strong></td><td><strong>Factory Method</strong></td><td><code>EnemyFactory</code>, <code>ItemFactory</code> (<code>IEntityFactory</code>)</td><td>Tạo Boss, Quái, Công cụ, Giáp, Thức ăn theo dữ liệu JSON; loại bỏ <code>switch-case</code> rải rác.</td></tr>
+      <tr><td><strong>Structural</strong></td><td><strong>Flyweight</strong></td><td><code>TileDataFlyweightFactory</code> → <code>TileDataFlyweight</code></td><td>Chia sẻ thuộc tính chung của &gt;102,400 ô Tile trên đảo 320×320, tiết kiệm RAM.</td></tr>
+      <tr><td><strong>Structural</strong></td><td><strong>Decorator</strong></td><td><code>WeaponUpgradeDecorator</code> (Fire/Swift/FoodBuff), <code>DifficultyDamageMitigationDecorator</code>, <code>FirebaseHighScoreRepository</code></td><td>Cộng dồn buff/bất tử Tutorial runtime; bọc cache cục bộ để thêm đồng bộ Firebase + hàng đợi offline không sửa <code>JsonHighScoreRepository</code>.</td></tr>
+      <tr><td><strong>Behavioral</strong></td><td><strong>Strategy</strong></td><td><code>IAIStrategy</code> (Melee/Kite/Enrage), <code>ISettlerStrategy</code>, <code>IFoodBuffStrategy</code></td><td>Đổi chiến thuật AI ngay giữa trận (Boss dưới 30% HP chuyển sang <code>BossEnrageStrategy</code>).</td></tr>
+      <tr><td><strong>Behavioral</strong></td><td><strong>State</strong></td><td><code>GameStateMachine</code> ↔ <code>IGameState</code> (5 state), <code>EnemyFSM</code>, <code>SettlerFSM</code></td><td>Cô lập hành vi từng pha chơi &amp; chặn thao tác sai bằng Guard trạng thái.</td></tr>
+      <tr><td><strong>Behavioral</strong></td><td><strong>Observer</strong></td><td><code>IHudObserver</code> (<code>HudViewModel</code>) &amp; events trên Session/DayNight/Quest</td><td>Tách cập nhật HUD và phát âm thanh Win32 hoàn toàn khỏi vòng lặp vật lý Core.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Phản biện Đánh đổi (W):</strong> (1) Áp dụng nhiều Strategy/State/Decorator làm Core tăng lên 140 file nhỏ; (2) Observer dễ gây rò rỉ bộ nhớ nếu quên gỡ <code>-=</code> khi hủy thực thể (đã khóa bằng regression test <code>[H6]</code>); (3) Decorator lồng nhiều tầng làm Call Stack sâu hơn khi debug sát thương.</p>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PHẦN V: MINH CHỨNG 5.1 -> 5.3                                         -->
+<!-- ===================================================================== -->
+<div class="part-banner">
+  <h2>PHẦN V — KIỂM THỬ TỰ ĐỘNG (76/76 PASS), BUG LOG &amp; FAULT-INJECTION (5.1 → 5.3)</h2>
+  <p>Bộ test xUnit độc lập hoàn toàn giao diện WinForms, mô phỏng giả lập HTTP Firebase &amp; I/O, truy vết sửa lỗi Hồi quy và Debug.</p>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 5.1 — Bộ Kiểm thử Đơn vị Tách Engine (76/76 PASS · 18 File Test · 4 Test Doubles)</h3>
+    <span class="criterion-tag">[✓] ĐẠT — 76/76 PASS (0 Skipped)</span>
+  </div>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Thống kê 18 File Test (<code>MiniNecesse.Core.Tests</code>)</h4>
+      <table class="data-table" style="margin:2px 0;">
+        <thead><tr><th>Nhóm Kiểm thử (18 File Test)</th><th class="center" style="width:16%;">Số Ca</th></tr></thead>
+        <tbody>
+          <tr><td><code>GeometryPrimitives</code>, <code>CollisionAndPathfinding</code></td><td class="center">8</td></tr>
+          <tr><td><code>CombatAndInvariants</code>, <code>CraftingSystem</code>, <code>HarvestAndInventory</code></td><td class="center">11</td></tr>
+          <tr><td><code>DesignPatterns</code>, <code>GameplayMechanicsExpansion</code></td><td class="center">10</td></tr>
+          <tr><td><code>ChunkStreaming</code>, <code>EndlessWorldGeneration</code>, <code>WorldContent</code></td><td class="center">13</td></tr>
+          <tr><td><code>SurvivalAndFarming</code>, <code>EquipmentLootAndChest</code>, <code>Settlement</code>, <code>WeatherAndQuest</code></td><td class="center">11</td></tr>
+          <tr><td><code>SaveLoadAndJsonIntegration</code> (4), <code>DifficultyAndHighScore</code> (5), <strong><code>OnlineLeaderboard</code> (7)</strong></td><td class="center"><strong>16</strong></td></tr>
+          <tr><td><code>OptimizationAndAuditFixesTests</code> (Hồi quy lỗi Audit)</td><td class="center">7</td></tr>
+          <tr><td><strong>TỔNG CỘNG (Chạy CLI Headless 100%)</strong></td><td class="center"><strong>76 / 76</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col-card">
+      <h4>4 Test Doubles Tiêm qua DI &amp; Kỹ thuật EP/BVA/State</h4>
+      <ul class="compact">
+        <li><code>MockInputProvider</code>: Giả lập trục di chuyển &amp; tấn công không cần WinForms.</li>
+        <li><code>InMemorySaveStorage</code>: Lưu/nạp &amp; tiêm JSON hỏng trên RAM.</li>
+        <li><code>SpyHudObserver</code>: Đếm callback Observer, xác nhận 0 NullReferenceException.</li>
+        <li><code>FakeFirebaseHttpMessageHandler</code>: Giả lập Firebase RTDB REST API (kể cả rule <code>!data.exists()</code> trả HTTP 401, mất mạng &amp; mất gói ACK) để kiểm chứng đồng bộ 2 máy và auto-sync hàng đợi offline.</li>
+      </ul>
+      <p style="margin:4px 0 0 0; font-size:8pt;"><strong>Mẫu Ma trận Truy vết:</strong> <code>TC-01</code> (BVA HP=0: <code>TakeDamage_ExceedingCurrentHp_ClampsHpAtZero</code>); <code>TC-02</code> (State GameOver); <code>TC-03</code> (BVA A* bị tường vây kín); <code>TC-04</code> (<code>InsufficientMaterialException</code>); <code>TC-05</code> (Tutorial 0 dmg); <code>TC-06</code> (<code>SaveCorruptedException</code>); <code>TC-07</code> (2 máy chung 1 BXH Firebase); <code>TC-08</code> (Mất mạng xếp hàng &amp; tự đồng bộ không trùng).</p>
+    </div>
+  </div>
+</div>
+
+<div class="criterion-block">
+  <div class="criterion-head">
+    <h3>Mục 5.2 &amp; 5.3 — Bug Log 6 Cột → Regression Test, Fault-Injection &amp; Call Stack</h3>
+    <span class="criterion-tag">[✓] ĐẠT — Khóa lỗi bằng Test Tự động</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:7%;">Bug</th>
+        <th style="width:17%;">Bước tái hiện</th>
+        <th style="width:24%;">Root Cause</th>
+        <th style="width:24%;">Giải pháp Sửa</th>
+        <th style="width:21%;">Regression Test / Xác minh</th>
+        <th style="width:7%;" class="center">KQ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>[H1]</strong></td><td>Triệu hồi Boss Đảo 1</td><td><code>CreateBoss</code> bỏ qua chỉ số JSON</td><td>Nạp <code>BossConfiguration</code> qua <code>IEntityFactory</code></td><td><code>TrySummonIslandBoss_AppliesJsonBoss...</code></td><td class="center">PASS</td></tr>
+      <tr><td><strong>[H2]</strong></td><td>Save ban đêm → Load lại</td><td><code>RestoreState</code> bắn event wave &amp; quên Difficulty</td><td>Thêm <code>suppressEvents</code> &amp; khôi phục Difficulty</td><td><code>RestoreFromSnapshot_DuringNight...</code></td><td class="center">PASS</td></tr>
+      <tr><td><strong>[H4]</strong></td><td>18 quái đuổi sau tường</td><td>18 A* repath cùng tick (Max 2.14 ms)</td><td><code>PathfindingCoordinator</code> (3/tick + cache 64)</td><td><code>PathfindingCoordinator_CachesShared...</code></td><td class="center">PASS</td></tr>
+      <tr><td><strong>[H5]</strong></td><td>Boss Enrage xa / áp sát</td><td>Bắn tầm vô hạn &amp; trùng melee/đạn</td><td>Giới hạn <code>maxVolleyRange</code> &amp; tách pha</td><td><code>BossEnrageStrategy_RespectsMaxVolley...</code></td><td class="center">PASS</td></tr>
+      <tr><td><strong>[H6]</strong></td><td>Replay / Dispose nhiều lần</td><td>Quên gỡ <code>-=</code> &amp; không trả Pool</td><td>Unsubscribe đủ &amp; <code>Release()</code> về Pool</td><td><code>GameSession_CachedViewsAndDispose...</code></td><td class="center">PASS</td></tr>
+      <tr><td><strong>[C1]</strong></td><td>Mở bảng Craft [C] ×10</td><td>Không Dispose Control &amp; Font (+1,001 handle)</td><td>Dùng chung 4 Font &amp; Dispose row cũ</td><td><code>MiniNecesse.Profiler</code>: -1 USER handle</td><td class="center">PASS</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Kiểm chứng Live Fault-Injection &amp; Debugger (5.3):</strong> (1) Chạy <code>dotnet test MiniNecesse_LVT_v2026.sln -c Release</code> → <strong>76/76 PASS</strong> (0 Skipped); (2) Thử tiêm lỗi đột biến biên (sửa điều kiện chết HP, bỏ 1 trường <code>GameStateDTO</code>, lệch biên <code>AABB</code>) → bộ test chuyển ĐỎ FAIL ngay tại assertion tương ứng; (3) Đặt Breakpoint tại <code>GameStateMachine.TransitionTo()</code>, <code>Boss.TakeDamage()</code> và <code>GameSession.StepPlayingSimulation()</code> kết hợp Call Stack &amp; Watch (0 dùng <code>Console.WriteLine</code> mò lỗi) xác nhận luồng thực thi khớp 100% sơ đồ UML.
+  </div>
+</div>
+
+</body>
+</html>
