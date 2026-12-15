@@ -46,6 +46,9 @@ public sealed class AppSettings
     /// <summary>Gets or sets an optional user-configured Firebase Realtime Database URL overriding DataAssets.</summary>
     public string LeaderboardServerUrl { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets whether borderless fullscreen mode is enabled across game windows.</summary>
+    public bool IsFullscreen { get; set; }
+
     /// <summary>Gets the active keyboard binding configuration.</summary>
     public KeyBindingConfig KeyBindings { get; } = KeyBindingConfig.LoadOrDefault();
 
@@ -86,7 +89,8 @@ public sealed class AppSettings
                     ChunkManager.DEFAULT_MAX_VIEW_DISTANCE),
                 LeaderboardServerUrl = string.IsNullOrWhiteSpace(dto.LeaderboardServerUrl)
                     ? string.Empty
-                    : dto.LeaderboardServerUrl.Trim()
+                    : dto.LeaderboardServerUrl.Trim(),
+                IsFullscreen = dto.IsFullscreen
             };
         }
         catch (Exception ex) when (ex is JsonException or IOException)
@@ -121,7 +125,8 @@ public sealed class AppSettings
                 ChunkManager.DEFAULT_MAX_VIEW_DISTANCE),
             LeaderboardServerUrl = string.IsNullOrWhiteSpace(LeaderboardServerUrl)
                 ? string.Empty
-                : LeaderboardServerUrl.Trim()
+                : LeaderboardServerUrl.Trim(),
+            IsFullscreen = IsFullscreen
         };
 
         File.WriteAllText(resolvedPath, JsonSerializer.Serialize(snapshot, JSON_OPTIONS));
@@ -145,5 +150,6 @@ public sealed class AppSettings
         public string PlayerName { get; set; } = "Survivor";
         public int ViewDistanceChunks { get; set; } = ChunkManager.DEFAULT_VIEW_DISTANCE;
         public string LeaderboardServerUrl { get; set; } = string.Empty;
+        public bool IsFullscreen { get; set; }
     }
 }

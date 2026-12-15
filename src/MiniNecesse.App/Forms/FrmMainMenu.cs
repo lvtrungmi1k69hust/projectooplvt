@@ -25,7 +25,9 @@ public sealed class FrmMainMenu : Form
     private readonly AudioManager _audioManager;
     private readonly AppSettings _settings;
     private readonly Func<GameMode, Difficulty, string, int, bool, Form>? _gameplayLauncher;
+    private readonly WindowFullscreenController _fullscreenController;
 
+    private readonly Panel _menuContainer;
     private readonly ComboBox _cmbGameMode;
     private readonly ComboBox _cmbDifficulty;
     private readonly Label _lblWorldOption;
@@ -65,17 +67,27 @@ public sealed class FrmMainMenu : Form
         _settings = settings;
         _gameplayLauncher = gameplayLauncher;
 
+        SuspendLayout();
         Text = "MiniNecesse — 2D Top-Down Survival Crafting";
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(560, 650);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
+        KeyPreview = true;
         BackColor = UiTheme.BackgroundPrimary;
         ForeColor = UiTheme.TextPrimary;
         Font = CreateOwnedFont(UiTheme.FontFamily, 10f);
 
-        Controls.Add(new Label
+        _menuContainer = new Panel
+        {
+            Size = new Size(560, 650),
+            Location = Point.Empty,
+            BackColor = UiTheme.BackgroundPrimary
+        };
+        Controls.Add(_menuContainer);
+
+        _menuContainer.Controls.Add(new Label
         {
             Text = "MININECESSE",
             Location = new Point(16, 18),
@@ -85,7 +97,7 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.AccentGold
         });
 
-        Controls.Add(new Label
+        _menuContainer.Controls.Add(new Label
         {
             Text = "2D Survival  •  Campaign & Endless (5 Maps)  •  Bosses",
             Location = new Point(16, 68),
@@ -95,7 +107,7 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.TextMuted
         });
 
-        Controls.Add(new Label
+        _menuContainer.Controls.Add(new Label
         {
             Text = "World Mode:",
             Location = new Point(96, 108),
@@ -104,7 +116,7 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.TextSecondary
         });
 
-        Controls.Add(new Label
+        _menuContainer.Controls.Add(new Label
         {
             Text = "Difficulty:",
             Location = new Point(288, 108),
@@ -123,7 +135,7 @@ public sealed class FrmMainMenu : Form
         };
         _cmbGameMode.Items.AddRange(new object[] { GameMode.Campaign, GameMode.Endless });
         _cmbGameMode.SelectedItem = _settings.GameMode;
-        Controls.Add(_cmbGameMode);
+        _menuContainer.Controls.Add(_cmbGameMode);
 
         _cmbDifficulty = new ComboBox
         {
@@ -137,7 +149,7 @@ public sealed class FrmMainMenu : Form
         _cmbDifficulty.SelectedItem = _cmbDifficulty.Items.Contains(_settings.Difficulty)
             ? _settings.Difficulty
             : Difficulty.Normal;
-        Controls.Add(_cmbDifficulty);
+        _menuContainer.Controls.Add(_cmbDifficulty);
 
         _lblWorldOption = new Label
         {
@@ -147,7 +159,7 @@ public sealed class FrmMainMenu : Form
             Font = CreateOwnedFont(UiTheme.FontFamily, 9.5f, FontStyle.Bold),
             ForeColor = UiTheme.TextSecondary
         };
-        Controls.Add(_lblWorldOption);
+        _menuContainer.Controls.Add(_lblWorldOption);
 
         _cmbIslandSelector = new ComboBox
         {
@@ -157,7 +169,7 @@ public sealed class FrmMainMenu : Form
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
         };
-        Controls.Add(_cmbIslandSelector);
+        _menuContainer.Controls.Add(_cmbIslandSelector);
 
         _cmbEndlessBiome = new ComboBox
         {
@@ -168,7 +180,7 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.TextPrimary,
             Visible = false
         };
-        Controls.Add(_cmbEndlessBiome);
+        _menuContainer.Controls.Add(_cmbEndlessBiome);
 
         _lblModeHint = new Label
         {
@@ -178,7 +190,7 @@ public sealed class FrmMainMenu : Form
             Font = CreateOwnedFont(UiTheme.FontFamily, 8.8f, FontStyle.Italic),
             ForeColor = UiTheme.TextMuted
         };
-        Controls.Add(_lblModeHint);
+        _menuContainer.Controls.Add(_lblModeHint);
 
         _lblEndlessSeed = new Label
         {
@@ -189,7 +201,7 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.TextSecondary,
             Visible = false
         };
-        Controls.Add(_lblEndlessSeed);
+        _menuContainer.Controls.Add(_lblEndlessSeed);
 
         _txtEndlessSeed = new TextBox
         {
@@ -200,7 +212,7 @@ public sealed class FrmMainMenu : Form
             Text = _settings.EndlessSeed.ToString(),
             Visible = false
         };
-        Controls.Add(_txtEndlessSeed);
+        _menuContainer.Controls.Add(_txtEndlessSeed);
 
         _btnRandomSeed = new Button
         {
@@ -214,7 +226,7 @@ public sealed class FrmMainMenu : Form
             Cursor = Cursors.Hand,
             Visible = false
         };
-        Controls.Add(_btnRandomSeed);
+        _menuContainer.Controls.Add(_btnRandomSeed);
 
         _btnNewGame = CreateMenuButton("Play New Game", 306, UiTheme.AccentGreen);
         _btnContinue = CreateMenuButton("Continue (Load Save Slot 1)", 360, UiTheme.AccentBlue);
@@ -231,16 +243,54 @@ public sealed class FrmMainMenu : Form
             ForeColor = UiTheme.TextMuted
         };
 
-        Controls.AddRange(new Control[]
+        _menuContainer.Controls.AddRange(new Control[]
         {
             _btnNewGame, _btnContinue, _btnHighScores, _btnSettings, _btnExit, _lblStatus
         });
+
+        ResumeLayout(false);
+        _fullscreenController = new WindowFullscreenController(this, onAfterTransition: CenterMenuContainer);
 
         LoadAvailableIslands();
         LoadAvailableEndlessBiomes();
         ApplyModeVisibility();
         RefreshContinueButtonState();
+        CenterMenuContainer();
         SubscribeEvents();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (_settings.IsFullscreen)
+        {
+            _fullscreenController.Apply(true);
+        }
+
+        CenterMenuContainer();
+    }
+
+    /// <inheritdoc />
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        CenterMenuContainer();
+    }
+
+    /// <inheritdoc />
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (WindowFullscreenController.IsFullscreenHotkey(this, ref msg, keyData, _settings.KeyBindings.ToggleFullscreen))
+        {
+            _fullscreenController.Toggle();
+            _settings.IsFullscreen = _fullscreenController.IsFullscreen;
+            _settings.Save();
+            RefreshContinueButtonState();
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     /// <inheritdoc />
@@ -416,7 +466,7 @@ public sealed class FrmMainMenu : Form
         string lbMode = _highScoreRepository is IOnlineHighScoreRepository online && online.IsOnlineConfigured
             ? "Global Online"
             : "Local Only";
-        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Leaderboard: {lbMode}  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}";
+        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Leaderboard: {lbMode}  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}  |  [{_settings.KeyBindings.ToggleFullscreen}] Full";
     }
 
     private void HandleNewGameClick(object? sender, EventArgs e)
@@ -461,6 +511,8 @@ public sealed class FrmMainMenu : Form
 
             RefreshContinueButtonState();
             Show();
+            _fullscreenController.Apply(_settings.IsFullscreen);
+            CenterMenuContainer();
         }
     }
 
@@ -470,7 +522,10 @@ public sealed class FrmMainMenu : Form
             _highScoreRepository,
             SelectedMode,
             SelectedDifficulty,
-            initialMapId: SelectedMapId);
+            initialMapId: SelectedMapId,
+            initialFullscreen: _fullscreenController.IsFullscreen,
+            onFullscreenChanged: ApplyFullscreenFromChild,
+            fullscreenKey: _settings.KeyBindings.ToggleFullscreen);
         dialog.ShowDialog(this);
     }
 
@@ -484,8 +539,31 @@ public sealed class FrmMainMenu : Form
                 _cmbDifficulty.SelectedItem = _settings.Difficulty;
             }
 
+            _fullscreenController.Apply(_settings.IsFullscreen);
+            CenterMenuContainer();
             RefreshContinueButtonState();
         }
+    }
+
+    private void ApplyFullscreenFromChild(bool isFullscreen)
+    {
+        _settings.IsFullscreen = isFullscreen;
+        _settings.Save();
+        _fullscreenController.Apply(isFullscreen);
+        CenterMenuContainer();
+        RefreshContinueButtonState();
+    }
+
+    private void CenterMenuContainer()
+    {
+        if (_menuContainer is null)
+        {
+            return;
+        }
+
+        _menuContainer.Location = new Point(
+            Math.Max(0, (ClientSize.Width - _menuContainer.Width) / 2),
+            Math.Max(0, (ClientSize.Height - _menuContainer.Height) / 2));
     }
 
     private void HandleExitClick(object? sender, EventArgs e) => Close();

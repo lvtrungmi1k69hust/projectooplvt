@@ -7,6 +7,7 @@ using MiniNecesse.App.Audio;
 using MiniNecesse.App.Input;
 using MiniNecesse.App.Rendering;
 using MiniNecesse.App.Settings;
+using MiniNecesse.App.UI;
 using MiniNecesse.App.Views;
 using MiniNecesse.Core.AI;
 using MiniNecesse.Core.Crafting;
@@ -43,6 +44,7 @@ public sealed class FrmGamePlay : Form
     private readonly AppSettings _settings;
 
     private readonly WinFormsInputAdapter _inputAdapter;
+    private readonly WindowFullscreenController _fullscreenController;
     private readonly TopDownRenderer _renderer = new();
     private readonly HudViewModel _hud = new();
     private readonly Stopwatch _frameStopwatch = new();
@@ -206,6 +208,11 @@ public sealed class FrmGamePlay : Form
         ClientSize = new Size(1024, 680);
         ResumeLayout(false);
 
+        _fullscreenController = new WindowFullscreenController(
+            this,
+            onBeforeTransition: _inputAdapter.ClearAllInputs,
+            onAfterTransition: HandleFullscreenTransitionCompleted);
+
         _renderTimer = new System.Windows.Forms.Timer { Interval = 16 };
         SubscribeUiEvents();
 
@@ -225,6 +232,29 @@ public sealed class FrmGamePlay : Form
         CenterOverlays();
         _frameStopwatch.Start();
         _renderTimer.Start();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (_settings.IsFullscreen)
+        {
+            _fullscreenController.Apply(true);
+            CenterOverlays();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (WindowFullscreenController.IsFullscreenHotkey(this, ref msg, keyData, _settings.KeyBindings.ToggleFullscreen))
+        {
+            ToggleFullscreenMode();
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     /// <inheritdoc />
@@ -889,6 +919,7 @@ public sealed class FrmGamePlay : Form
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             _session?.SetViewDistanceChunks(_settings.ViewDistanceChunks);
+            _fullscreenController.Apply(_settings.IsFullscreen);
         }
     }
 
@@ -936,7 +967,15 @@ public sealed class FrmGamePlay : Form
             }
 
             _lastRecordedScore = entry;
-            using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, entry, _currentIslandId);
+            using var dialog = new FrmHighScoresDialog(
+                _highScoreRepository,
+                mode,
+                diff,
+                entry,
+                _currentIslandId,
+                initialFullscreen: _fullscreenController.IsFullscreen,
+                onFullscreenChanged: ApplyFullscreenFromChildDialog,
+                fullscreenKey: _settings.KeyBindings.ToggleFullscreen);
             dialog.ShowDialog(this);
         }
         catch (Exception ex) when (ex is SaveCorruptedException or ArgumentException)
@@ -955,8 +994,44 @@ public sealed class FrmGamePlay : Form
     {
         GameMode mode = _session?.GameMode ?? _activeMode;
         Difficulty diff = _session?.Difficulty ?? _activeDifficulty;
-        using var dialog = new FrmHighScoresDialog(_highScoreRepository, mode, diff, _lastRecordedScore, _currentIslandId);
+        using var dialog = new FrmHighScoresDialog(
+            _highScoreRepository,
+            mode,
+            diff,
+            _lastRecordedScore,
+            _currentIslandId,
+            initialFullscreen: _fullscreenController.IsFullscreen,
+            onFullscreenChanged: ApplyFullscreenFromChildDialog,
+            fullscreenKey: _settings.KeyBindings.ToggleFullscreen);
         dialog.ShowDialog(this);
+    }
+
+    private void ToggleFullscreenMode()
+    {
+        _fullscreenController.Toggle();
+        _settings.IsFullscreen = _fullscreenController.IsFullscreen;
+        _settings.Save();
+    }
+
+    private void ApplyFullscreenFromChildDialog(bool isFullscreen)
+    {
+        _settings.IsFullscreen = isFullscreen;
+        _settings.Save();
+        _fullscreenController.Apply(isFullscreen);
+    }
+
+    private void HandleFullscreenTransitionCompleted()
+    {
+        CenterOverlays();
+        _canvas.Invalidate();
+        if (!_craftingPanel.Visible &&
+            !_chestPanel.Visible &&
+            !_settlerPanel.Visible &&
+            !_pausePanel.Visible &&
+            !_outcomePanel.Visible)
+        {
+            _canvas.Focus();
+        }
     }
 
     private void HandleNextIslandClick(object? sender, EventArgs e)

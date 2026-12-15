@@ -33,6 +33,10 @@ public sealed class FrmHighScoresDialog : Form
 
     private readonly IHighScoreRepository _repository;
     private readonly HighScoreEntry? _highlightedEntry;
+    private readonly WindowFullscreenController _fullscreenController;
+    private readonly Action<bool>? _onFullscreenChanged;
+    private readonly Keys _fullscreenKey;
+    private readonly bool _initialFullscreen;
     private readonly List<Font> _ownedFonts = new();
 
     private readonly Label _lblTitle;
@@ -62,11 +66,17 @@ public sealed class FrmHighScoresDialog : Form
         GameMode initialMode = GameMode.Campaign,
         Difficulty initialDifficulty = Difficulty.Normal,
         HighScoreEntry? highlightedEntry = null,
-        string? initialMapId = null)
+        string? initialMapId = null,
+        bool initialFullscreen = false,
+        Action<bool>? onFullscreenChanged = null,
+        Keys fullscreenKey = Keys.F11)
     {
         ArgumentNullException.ThrowIfNull(highScoreRepository);
         _repository = highScoreRepository;
         _highlightedEntry = highlightedEntry;
+        _initialFullscreen = initialFullscreen;
+        _onFullscreenChanged = onFullscreenChanged;
+        _fullscreenKey = fullscreenKey;
 
         SuspendLayout();
         Text = "MiniNecesse — Leaderboard (40 Buckets)";
@@ -165,7 +175,7 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblKeyboardHint = new Label
         {
-            Text = "[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [F5] Refresh   •   [Esc] Close",
+            Text = $"[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [F5] Refresh   •   [{_fullscreenKey}] Full   •   [Esc] Close",
             AutoSize = false,
             Height = 24,
             Font = CreateOwnedFont(UiTheme.FontFamily, 8.75f),
@@ -225,7 +235,18 @@ public sealed class FrmHighScoresDialog : Form
         LayoutControls();
         ResumeLayout(false);
 
+        _fullscreenController = new WindowFullscreenController(this, onAfterTransition: LayoutControls);
         InitializePreviewBeforeShow();
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (_initialFullscreen)
+        {
+            _fullscreenController.Apply(true);
+            LayoutControls();
+        }
     }
 
     protected override void OnShown(EventArgs e)
@@ -245,6 +266,13 @@ public sealed class FrmHighScoresDialog : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (WindowFullscreenController.IsFullscreenHotkey(this, ref msg, keyData, _fullscreenKey))
+        {
+            bool isFull = _fullscreenController.Toggle();
+            _onFullscreenChanged?.Invoke(isFull);
+            return true;
+        }
+
         switch (keyData)
         {
             case Keys.Left:

@@ -24,6 +24,7 @@ public sealed class FrmSettingsDialog : Form
     private readonly AudioManager _audioManager;
     private readonly IOnlineHighScoreRepository? _onlineHighScoreRepository;
     private readonly CheckBox _chkMute;
+    private readonly CheckBox _chkFullscreen;
     private readonly TrackBar _trkVolume;
     private readonly Label _lblVolumeValue;
     private readonly TrackBar _trkViewDistance;
@@ -99,6 +100,15 @@ public sealed class FrmSettingsDialog : Form
             Checked = _settings.IsMuted
         };
         Controls.Add(_chkMute);
+
+        _chkFullscreen = new CheckBox
+        {
+            Text = $"Fullscreen ({_settings.KeyBindings.ToggleFullscreen})",
+            Location = new Point(176, 144),
+            AutoSize = true,
+            Checked = _settings.IsFullscreen
+        };
+        Controls.Add(_chkFullscreen);
 
         Controls.Add(CreateLabel("Volume:", 24, 184));
         _trkVolume = new TrackBar
@@ -179,12 +189,13 @@ public sealed class FrmSettingsDialog : Form
         Controls.Add(_lblLeaderboardStatus);
 
         string keysText = $"Controls: Move [{_settings.KeyBindings.MoveUp}{_settings.KeyBindings.MoveLeft}{_settings.KeyBindings.MoveDown}{_settings.KeyBindings.MoveRight}] | " +
-                          $"Craft [{_settings.KeyBindings.ToggleCrafting}] | Boss/Use [{_settings.KeyBindings.Interact}] | Pause [{_settings.KeyBindings.Pause}] | Hotbar [1-9 / Wheel]";
+                          $"Craft [{_settings.KeyBindings.ToggleCrafting}] | Colony [{_settings.KeyBindings.ToggleSettlement}] | " +
+                          $"Open/Boss [{_settings.KeyBindings.Interact}] | Full [{_settings.KeyBindings.ToggleFullscreen}] | Pause [{_settings.KeyBindings.Pause}] | Hotbar [1-9 / Wheel]";
         var lblControls = new Label
         {
             Text = keysText,
             Location = new Point(24, 386),
-            Size = new Size(462, 44),
+            Size = new Size(462, 48),
             ForeColor = Color.FromArgb(170, 182, 200),
             Font = CreateOwnedFont("Segoe UI", 8.5f)
         };
@@ -294,6 +305,7 @@ public sealed class FrmSettingsDialog : Form
         _settings.PlayerName = string.IsNullOrEmpty(cleanName) ? "Survivor" : cleanName;
         _settings.Difficulty = _cmbDifficulty.SelectedItem is Difficulty diff ? diff : Difficulty.Normal;
         _settings.IsMuted = _chkMute.Checked;
+        _settings.IsFullscreen = _chkFullscreen.Checked;
         _settings.Volume = _trkVolume.Value;
         _settings.ViewDistanceChunks = _trkViewDistance.Value;
         _settings.LeaderboardServerUrl = resolvedUrl;

@@ -30,7 +30,7 @@ public sealed class TopDownRenderer : IDisposable
     private const int HOTBAR_GAP = 6;
     private const int HOTBAR_BOTTOM_MARGIN = 14;
     private const int MINIMAP_SIZE_PX = 192;
-    private const string HUD_CONTROLS_LINE1 = "[WASD] Move  •  [LMB] Act  •  [RMB] Use/Plant";
+    private const string HUD_CONTROLS_LINE1 = "[WASD] Move  •  [LMB] Act  •  [RMB] Use/Plant  •  [F11] Full";
     private const string HUD_CONTROLS_LINE2 = "[C] Craft  •  [V] Colony  •  [E] Open/Boss  •  [Esc] Pause";
 
     private static readonly string[] SLOT_LABELS = { "1W", "2W", "3W", "4", "5", "6", "7", "8", "9" };

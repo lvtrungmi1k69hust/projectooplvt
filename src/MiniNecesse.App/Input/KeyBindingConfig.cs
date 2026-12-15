@@ -40,6 +40,9 @@ public sealed class KeyBindingConfig
     /// <summary>Gets or sets the key toggling the pause overlay.</summary>
     public Keys Pause { get; set; } = Keys.Escape;
 
+    /// <summary>Gets or sets the key toggling borderless fullscreen mode.</summary>
+    public Keys ToggleFullscreen { get; set; } = Keys.F11;
+
     /// <summary>Gets or sets the hotbar slot 1-9 keys.</summary>
     public Keys[] HotbarKeys { get; set; } =
     {
