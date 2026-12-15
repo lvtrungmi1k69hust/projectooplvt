@@ -573,7 +573,7 @@
       <td class="lbl">Phân nhánh</td>
       <td>Nhánh 4: 2D Crafting &amp; Survival</td>
       <td class="lbl">Phiên bản</td>
-      <td><strong>v1.2.0</strong> (<code>MiniNecesse_LVT_v2026.sln</code>)</td>
+      <td><strong>v1.3.0</strong> (<code>MiniNecesse_LVT_v2026.sln</code>)</td>
     </tr>
   </table>
 
@@ -623,7 +623,7 @@
         <td class="col-code">1.4</td>
         <td class="col-title">Đóng gói, Tài liệu &amp; Git thực chất</td>
         <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
-        <td class="col-proof">Build/test/publish 1 lệnh (0 Errors/Warnings); GitHub Release <code>v1.2.0</code> (CI workflow); 46 commits, <code>.gitignore</code> sạch.</td>
+        <td class="col-proof">Build/test/publish 1 lệnh (0 Errors/Warnings); GitHub Release <code>v1.3.0</code> (CI workflow); 49 commits, <code>.gitignore</code> sạch.</td>
         <td class="col-ref">1.4 · Tr. 9</td>
       </tr>
 
@@ -632,7 +632,7 @@
         <td class="col-code">2.1</td>
         <td class="col-title">Luồng UI, HUD, Pixel-Art &amp; Âm thanh</td>
         <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
-        <td class="col-proof">6 pha điều hướng Replay sạch; HUD chuẩn pixel DPI-invariant chống tràn khung; PCM 22.05 kHz 3 BGM + &gt;20 SFX (<code>winmm.dll</code>).</td>
+        <td class="col-proof">6 pha điều hướng Replay sạch; HUD pixel DPI-invariant + Toàn màn hình <code>F11</code>; PCM 22.05 kHz 3 BGM + &gt;20 SFX (<code>winmm.dll</code>).</td>
         <td class="col-ref">2.1 · Tr. 10</td>
       </tr>
       <tr>
@@ -699,7 +699,7 @@
         <td class="col-code">4.3</td>
         <td class="col-title">Kiến trúc 3 Tầng &amp; Kiểm toán using</td>
         <td class="col-status"><span class="badge-pass">[✓] ĐẠT</span></td>
-        <td class="col-proof"><code>App</code> (25 file) → <code>Core</code> (140 file) ← <code>Data</code> (6 file + 17 JSON); quét <code>using</code> WinForms/Drawing/HTTP trong Core = <strong>0</strong>; DI ở <code>Program.cs</code>.</td>
+        <td class="col-proof"><code>App</code> (26 file) → <code>Core</code> (140 file) ← <code>Data</code> (6 file + 17 JSON); quét <code>using</code> WinForms/Drawing/HTTP trong Core = <strong>0</strong>; DI ở <code>Program.cs</code>.</td>
         <td class="col-ref">4.3 · Tr. 15</td>
       </tr>
       <tr>
@@ -750,8 +750,8 @@
   </table>
 
   <div class="checklist-footer">
-    <span><strong>Cam kết tự đánh giá:</strong> Toàn bộ 20/20 đầu mục trên được đối chiếu trực tiếp với mã nguồn tại <code>c:\codegameoop\MiniNecesse_LVT_v2026.sln</code> (Release <code>v1.2.0</code>, 76/76 PASS).</span>
-    <span style="white-space:nowrap;"><strong>Ngày lập:</strong> 11/12/2026 — SV: Lương Việt Trung</span>
+    <span><strong>Cam kết tự đánh giá:</strong> Toàn bộ 20/20 đầu mục trên được đối chiếu trực tiếp với mã nguồn tại <code>c:\codegameoop\MiniNecesse_LVT_v2026.sln</code> (Release <code>v1.3.0</code>, 76/76 PASS).</span>
+    <span style="white-space:nowrap;"><strong>Ngày lập:</strong> 15/12/2026 — SV: Lương Việt Trung</span>
   </div>
 </section>
 
@@ -776,16 +776,16 @@
 
   <tr class="toc-chapter"><td>CHƯƠNG 1 — TỔNG QUAN ĐỀ TÀI, KIẾN TRÚC SOLUTION &amp; HƯỚNG DẪN VẬN HÀNH</td><td class="toc-pg">Trang 3</td></tr>
   <tr><td class="toc-sub">1.1 Giới thiệu &amp; Hệ sinh thái tính năng (Campaign, Endless, Sinh tồn, Âm thanh, BXH Online)</td><td class="toc-pg">Trang 3</td></tr>
-  <tr><td class="toc-sub">1.2 Cấu trúc Solution 3 tầng đầy đủ (140 Core · 6 Data + 17 JSON · 25 App · 18 Test)</td><td class="toc-pg">Trang 3</td></tr>
-  <tr><td class="toc-sub">1.3 Hướng dẫn Điều khiển chi tiết (Gameplay, Hotbar Replace, Overlay, BXH)</td><td class="toc-pg">Trang 4</td></tr>
-  <tr><td class="toc-sub">1.4 Hướng dẫn Cài đặt, Build, Test, Đóng gói CLI &amp; Pipeline CI/CD GitHub Release v1.2.0</td><td class="toc-pg">Trang 5</td></tr>
+  <tr><td class="toc-sub">1.2 Cấu trúc Solution 3 tầng đầy đủ (140 Core · 6 Data + 17 JSON · 26 App · 18 Test)</td><td class="toc-pg">Trang 3</td></tr>
+  <tr><td class="toc-sub">1.3 Hướng dẫn Điều khiển chi tiết (Gameplay, Hotbar Replace, F11 Fullscreen, BXH)</td><td class="toc-pg">Trang 4</td></tr>
+  <tr><td class="toc-sub">1.4 Hướng dẫn Cài đặt, Build, Test, Đóng gói CLI &amp; Pipeline CI/CD GitHub Release v1.3.0</td><td class="toc-pg">Trang 5</td></tr>
   <tr><td class="toc-sub">1.5 Hướng dẫn Bật Bảng Xếp Hạng Online Dùng Chung (Firebase Realtime Database &amp; Rules)</td><td class="toc-pg">Trang 5</td></tr>
 
   <tr class="toc-chapter"><td>CHƯƠNG 2 — MINH CHỨNG PHẦN I: PHẠM VI SẢN PHẨM, DỮ LIỆU HÓA &amp; CÂN BẰNG (1.1 → 1.4)</td><td class="toc-pg">Trang 7</td></tr>
   <tr><td class="toc-sub">Mục 1.1 — Hai trục Chế độ × Độ khó, 8 Use Cases (UC1..UC8) &amp; 5 Quần xã Endless</td><td class="toc-pg">Trang 7</td></tr>
   <tr><td class="toc-sub">Mục 1.2 — Dữ liệu hóa 17 Tệp JSON, Save/Load Nguyên tử &amp; BXH Toàn cầu 40 Bảng</td><td class="toc-pg">Trang 7</td></tr>
   <tr><td class="toc-sub">Mục 1.3 — Chiều sâu Nội dung, Cân bằng 5 Đảo Campaign, 4 Độ khó, Nông trại, Định cư &amp; Quest</td><td class="toc-pg">Trang 8</td></tr>
-  <tr><td class="toc-sub">Mục 1.4 — Đóng gói Clean-room, Tài liệu Đồng bộ A ↔ B &amp; Lịch sử Git 46 Commits</td><td class="toc-pg">Trang 9</td></tr>
+  <tr><td class="toc-sub">Mục 1.4 — Đóng gói Clean-room, Tài liệu Đồng bộ A ↔ B &amp; Lịch sử Git 49 Commits</td><td class="toc-pg">Trang 9</td></tr>
 
   <tr class="toc-chapter"><td>CHƯƠNG 3 — MINH CHỨNG PHẦN II: UI/UX, ỔN ĐỊNH, HIỆU NĂNG 60 FPS &amp; CLEAN CODE (2.1 → 2.4)</td><td class="toc-pg">Trang 10</td></tr>
   <tr><td class="toc-sub">Mục 2.1 — Luồng 6 Màn hình, HUD Chống tràn DPI, Pixel-Art &amp; Âm thanh PCM Win32</td><td class="toc-pg">Trang 10</td></tr>
@@ -836,7 +836,7 @@
   <p>Tích hợp đầy đủ tài liệu dự án (README.md), hướng dẫn điều khiển, cài đặt CLI, CI/CD và thiết lập BXH Online Firebase.</p>
 </div>
 
-<h4 class="sub-heading">1.1 Giới thiệu &amp; Hệ sinh thái Tính năng (v2026 — v1.2.0)</h4>
+<h4 class="sub-heading">1.1 Giới thiệu &amp; Hệ sinh thái Tính năng (v2026 — v1.3.0)</h4>
 <p><strong>MiniNecesse</strong> là trò chơi sinh tồn – khai thác – nông trại – chế tạo – xây dựng khu định cư – đánh Boss góc nhìn 2D Top-Down lấy cảm hứng từ <em>Necesse</em>, phát triển trên nền tảng <strong>.NET 8.0</strong> (<code>net8.0</code> cho lớp Core/Data và <code>net8.0-windows</code> cho WinForms 2D Custom Canvas). Trò chơi được tổ chức quanh 5 trụ cột tính năng liên kết chặt chẽ:</p>
 
 <ul class="compact">
@@ -876,8 +876,8 @@
 │   │   ├── LeaderboardConfig.cs   # Nạp &amp; chuẩn hóa URL Firebase Realtime Database
 │   │   ├── JsonHighScoreRepository.cs     # Cache cục bộ Top 10 cho 40 bucket (thread-safe &amp; chịu lỗi JSON)
 │   │   └── FirebaseHighScoreRepository.cs # GoF Decorator đồng bộ toàn cầu + hàng đợi Saves/highscore_pending.json
-│   └── MiniNecesse.App/           # [LAYER 1] 25 files C# WinForms 2D Presentation (DoubleBuffered 60 FPS)
-│       ├── UI/                    # UiTheme, UiThemeResources (tập trung bảng màu/font/radius)
+│   └── MiniNecesse.App/           # [LAYER 1] 26 files C# WinForms 2D Presentation (DoubleBuffered 60 FPS)
+│       ├── UI/                    # UiTheme, UiThemeResources, WindowFullscreenController (màu/font/radius &amp; F11 Fullscreen)
 │       ├── Input/                 # WinFormsInputAdapter (IInputProvider), KeyBindingConfig
 │       ├── Audio/                 # AudioManager, WaveOutAudioEngine, ProceduralSoundBank (Win32 winmm + Assets/Audio/*.wav)
 │       ├── Rendering/             # RenderResourceCache, SpriteAtlasCache, ChunkTerrainCache, NightLightmapRenderer, VisualEffectsPool, TopDownRenderer (0 GC Paint)
@@ -902,12 +902,13 @@
     <tr><td><code>V</code></td><td>Bật/tắt bảng Khu định cư (<code>SettlerOverlayPanel</code>): kiểm tra điều kiện nhà kín BFS, tuyển và giao dịch với Settler.</td></tr>
     <tr><td><code>E</code></td><td>Tương tác theo ngữ cảnh: Mở Rương (<code>Chest</code>) gần nhất / Giao dịch Settler / Triệu hồi Boss màn chơi.</td></tr>
     <tr><td><code>Esc</code></td><td>Đóng các bảng nổi đang mở hoặc bật menu Tạm dừng (Tiếp tục / Lưu JSON / Tải JSON / Cài đặt / Về Main Menu).</td></tr>
-    <tr><td><code>FrmHighScoresDialog</code> (BXH)</td><td><code>↑ / ↓ / Tab</code> đổi Chế độ (<code>Campaign/Endless</code>), <code>← / →</code> đổi Độ khó (4 mức), <code>1–5</code> đổi 5 Map, <code>F5</code> làm mới, <code>Esc</code> đóng.</td></tr>
+    <tr><td><code>F11</code></td><td>Bật/tắt chế độ <strong>Toàn màn hình (Borderless Fullscreen)</strong> trên Main Menu, Gameplay &amp; BXH (lưu cài đặt <code>IsFullscreen</code>).</td></tr>
+    <tr><td><code>FrmHighScoresDialog</code> (BXH)</td><td><code>↑ / ↓ / Tab</code> đổi Chế độ (<code>Campaign/Endless</code>), <code>← / →</code> đổi Độ khó (4 mức), <code>1–5</code> đổi 5 Map, <code>F5</code> làm mới, <code>F11</code> Full, <code>Esc</code> đóng.</td></tr>
   </tbody>
 </table>
 
 <h4 class="sub-heading">1.4 Hướng dẫn Cài đặt, Build, Test &amp; Đóng gói (CLI &amp; GitHub Actions Release)</h4>
-<p>Yêu cầu duy nhất để biên dịch và kiểm thử từ mã nguồn là <strong>.NET 8.0 SDK</strong> (hoặc chạy trực tiếp file phát hành độc lập <code>MiniNecesse-v1.2.0-win-x64.exe</code> trên Windows x64 mà không cần cài đặt sẵn .NET Runtime):</p>
+<p>Yêu cầu duy nhất để biên dịch và kiểm thử từ mã nguồn là <strong>.NET 8.0 SDK</strong> (hoặc chạy trực tiếp file phát hành độc lập <code>MiniNecesse-v1.3.0-win-x64.exe</code> trên Windows x64 mà không cần cài đặt sẵn .NET Runtime):</p>
 
 <pre><code># 1. Biên dịch toàn bộ Solution ở cấu hình Release (0 Errors, 0 Warnings)
 dotnet build MiniNecesse_LVT_v2026.sln -c Release
@@ -921,7 +922,7 @@ dotnet run --project src/MiniNecesse.App/MiniNecesse.App.csproj
 # 4. Đóng gói bản độc lập 1 file .exe duy nhất (self-contained win-x64, nhúng sẵn 17 DataAssets)
 dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/win-x64</code></pre>
 
-<p>Dự án đã tích hợp quy trình tự động hóa <strong>CI/CD GitHub Actions</strong> tại <code>.github/workflows/release.yml</code>: mỗi khi đẩy tag phiên bản <code>v*</code> (ví dụ <code>v1.2.0</code>), runner <code>windows-latest</code> tự động kiểm tra lại toàn bộ <strong>76/76 xUnit tests</strong>, đóng gói <code>MiniNecesse-v1.2.0-win-x64.exe</code> cùng <code>MiniNecesse-v1.2.0-win-x64-portable.zip</code> (kèm <code>DataAssets/</code> và <code>README.md</code>) và xuất bản công khai lên GitHub Releases.</p>
+<p>Dự án đã tích hợp quy trình tự động hóa <strong>CI/CD GitHub Actions</strong> tại <code>.github/workflows/release.yml</code>: mỗi khi đẩy tag phiên bản <code>v*</code> (ví dụ <code>v1.3.0</code>), runner <code>windows-latest</code> tự động kiểm tra lại toàn bộ <strong>76/76 xUnit tests</strong>, đóng gói <code>MiniNecesse-v1.3.0-win-x64.exe</code> cùng <code>MiniNecesse-v1.3.0-win-x64-portable.zip</code> (kèm <code>DataAssets/</code> và <code>README.md</code>) và xuất bản công khai lên GitHub Releases.</p>
 
 <h4 class="sub-heading">1.5 Hướng dẫn Bật Bảng Xếp Hạng Online Dùng Chung (Firebase Realtime Database)</h4>
 <p>Mặc định nếu chưa điền URL máy chủ, game hoạt động ở chế độ <strong>Local Only</strong> (<code>Saves/highscore.json</code>). Để mọi máy mở game cùng chia sẻ chung 1 bảng xếp hạng trực tuyến qua REST API (40 bảng con <code>&lt;Mode&gt;_&lt;Difficulty&gt;_&lt;MapKey&gt;</code>), thực hiện 4 bước chuẩn trong <code>docs/ONLINE_LEADERBOARD_SETUP.md</code>:</p>
@@ -957,7 +958,7 @@ dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -r win-x64 
 <div class="chapter-start"></div>
 <div class="part-banner">
   <h2>CHƯƠNG 2 — MINH CHỨNG PHẦN I: PHẠM VI SẢN PHẨM, DỮ LIỆU HÓA &amp; CÂN BẰNG (1.1 → 1.4)</h2>
-  <p>Chứng minh khối lượng tính năng vượt chuẩn ≥ 5 PCU, dữ liệu hóa 17 tệp JSON, cân bằng gameplay và đóng gói GitHub Release v1.2.0.</p>
+  <p>Chứng minh khối lượng tính năng vượt chuẩn ≥ 5 PCU, dữ liệu hóa 17 tệp JSON, cân bằng gameplay và đóng gói GitHub Release v1.3.0.</p>
 </div>
 
 <div class="criterion-block">
@@ -982,7 +983,7 @@ dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -r win-x64 
       <tr><td><strong>UC3</strong></td><td>Chế tạo &amp; Túi đồ vô hạn <code>[C]</code></td><td>Nạp 38 công thức JSON, kiểm tra bàn chế tạo 80px, tab Backpack vô hạn và nút <code>Replace</code> gán nhanh 9 ô Hotbar (<code>1W–3W</code> khóa Vũ khí).</td><td><code>CraftingSystem</code>, <code>Inventory</code>, <code>CraftingOverlayPanel</code></td></tr>
       <tr><td><strong>UC4</strong></td><td>Xây dựng &amp; Khu định cư <code>[V]</code></td><td>Đặt tường gỗ/đá, cửa <code>WoodenDoor</code>, đuốc, rương <code>Chest</code>; kiểm nhà kín bằng BFS giới hạn, tuyển &amp; giao dịch NPC Miner/Hunter.</td><td><code>HousingValidator</code>, <code>SettlementManager</code>, <code>SettlerFSM</code></td></tr>
       <tr><td><strong>UC5</strong></td><td>Chiến đấu, Giáp &amp; Boss</td><td>Cận chiến / bắn cung / phép thuật (Swept anti-tunneling), mặc 3 ô Giáp, 3 đợt tập kích ban đêm &amp; Boss Enrage &lt;30% HP.</td><td><code>RuleEngine</code>, <code>EquipmentLoadout</code>, <code>Boss</code>, <code>RaidWaveSpawner</code></td></tr>
-      <tr><td><strong>UC6</strong></td><td>Pause &amp; Cài đặt <code>[Esc]</code></td><td>Đóng băng mô phỏng, chỉnh Volume/Mute Win32 audio, tầm nhìn 1–8 chunks và cấu hình URL Firebase BXH + nút Test kết nối.</td><td><code>GameStateMachine</code>, <code>FrmSettingsDialog</code>, <code>AudioManager</code></td></tr>
+      <tr><td><strong>UC6</strong></td><td>Pause, Cài đặt &amp; <code>[F11]</code></td><td>Đóng băng mô phỏng, chỉnh Volume/Mute, tầm nhìn 1–8 chunks, URL Firebase BXH và bật/tắt <strong>Toàn màn hình (<code>F11</code>)</strong>.</td><td><code>GameStateMachine</code>, <code>FrmSettingsDialog</code>, <code>WindowFullscreenController</code></td></tr>
       <tr><td><strong>UC7</strong></td><td>Lưu / Nạp Nguyên tử JSON</td><td>Lưu/tải toàn bộ trạng thái thế giới (mode, seed, armor, farm, chest, settlers, quests, weather, enemies) ra <code>Saves/save_slot_1.json</code>.</td><td><code>JsonSaveStorage</code>, <code>GameStateDTO</code></td></tr>
       <tr><td><strong>UC8</strong></td><td>BXH Toàn cầu &amp; Replay sạch</td><td>40 bảng Top 10 (<code>2 Mode × 4 Độ khó × 5 Map</code>) đồng bộ Firebase đa máy + hàng đợi offline; Replay trả hết Pool &amp; gỡ Event.</td><td><code>FirebaseHighScoreRepository</code>, <code>FrmHighScoresDialog</code></td></tr>
     </tbody>
@@ -1124,11 +1125,11 @@ dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -r win-x64 
 <div class="criterion-block">
   <div class="criterion-head">
     <h3>Mục 1.4 — Đóng gói Clean-room, Tài liệu Đồng bộ &amp; Lịch sử Git Thực chất</h3>
-    <span class="criterion-tag">[✓] ĐẠT — 46 Commits &amp; CI v1.2.0</span>
+    <span class="criterion-tag">[✓] ĐẠT — 49 Commits &amp; CI v1.3.0</span>
   </div>
   <ul class="compact">
-    <li><strong>Đóng gói &amp; Kiểm chứng độc lập:</strong> Trên máy sạch có .NET 8 SDK, chạy <code>dotnet build</code> (0 Errors, 0 Warnings), <code>dotnet test</code> (76/76 PASS) và <code>dotnet publish</code> chỉ mất dưới 1 phút. Bản phát hành độc lập <code>MiniNecesse-v1.2.0-win-x64.exe</code> chạy trực tiếp trên Windows x64 không cần cài thêm SDK.</li>
-    <li><strong>Lịch sử Git 46 Commits &amp; Tài liệu A ↔ B:</strong> Tệp <code>.gitignore</code> loại bỏ hoàn toàn <code>bin/</code>, <code>obj/</code>, <code>publish/</code>, <code>Saves/</code>, <code>.vs/</code>. Toàn bộ 46 commits trên nhánh <code>main</code> (từ <code>bc59fb0</code> ngày 19/11/2026 tới <code>3099613</code> ngày 10/12/2026) ghi nhận tiến trình thực tế từ khung lõi, chunk streaming, sinh tồn, kiểm toán tối ưu hiệu năng đến BXH Firebase v1.2.0, khớp 100% với <code>docs/TRACEABILITY_A_B.md</code>.</li>
+    <li><strong>Đóng gói &amp; Kiểm chứng độc lập:</strong> Trên máy sạch có .NET 8 SDK, chạy <code>dotnet build</code> (0 Errors, 0 Warnings), <code>dotnet test</code> (76/76 PASS) và <code>dotnet publish</code> chỉ mất dưới 1 phút. Bản phát hành độc lập <code>MiniNecesse-v1.3.0-win-x64.exe</code> chạy trực tiếp trên Windows x64 không cần cài thêm SDK.</li>
+    <li><strong>Lịch sử Git 49 Commits &amp; Tài liệu A ↔ B:</strong> Tệp <code>.gitignore</code> loại bỏ hoàn toàn <code>bin/</code>, <code>obj/</code>, <code>publish/</code>, <code>Saves/</code>, <code>.vs/</code>. Toàn bộ 49 commits trên nhánh <code>main</code> (từ <code>bc59fb0</code> ngày 19/11/2026 tới 15/12/2026) ghi nhận tiến trình thực tế từ khung lõi, chunk streaming, sinh tồn, kiểm toán tối ưu hiệu năng, BXH Firebase đến phím toàn màn hình <code>F11</code> v1.3.0, khớp 100% với <code>docs/TRACEABILITY_A_B.md</code>.</li>
   </ul>
 </div>
 
@@ -1146,7 +1147,7 @@ dotnet publish src/MiniNecesse.App/MiniNecesse.App.csproj -c Release -r win-x64 
     <h3>Mục 2.1 — Giao diện Điều hướng, HUD Pixel-DPI, Âm thanh Win32 &amp; Bảng xếp hạng GDI+</h3>
     <span class="criterion-tag">[✓] ĐẠT — 0 Cấp phát Paint</span>
   </div>
-  <p>Hệ thống trình diễn <strong>MiniNecesse.App</strong> (25 tệp C#) vận hành mượt mà qua <strong>6 pha điều hướng</strong>: <code>MainMenu</code> (<code>FrmMainMenu</code> chọn Mode/Map/Độ khó/Seed/Load/Settings/BXH) → <code>Playing</code> (<code>FrmGamePlay</code> DoubleBuffered 60 FPS kèm bảng nổi <code>[C]</code>, <code>[V]</code>, <code>Chest</code>) ↔ <code>Paused</code> (<code>[Esc]</code>) → <code>Victory / GameOver</code> (nhập tên lưu điểm Global + <code>Play Again / Menu</code>) → <code>HighScores</code> (<code>FrmHighScoresDialog</code> lọc 40 bảng).</p>
+  <p>Hệ thống trình diễn <strong>MiniNecesse.App</strong> (26 tệp C#) vận hành mượt mà qua <strong>6 pha điều hướng</strong>: <code>MainMenu</code> (<code>FrmMainMenu</code> chọn Mode/Map/Độ khó/Seed/Load/Settings/BXH) → <code>Playing</code> (<code>FrmGamePlay</code> DoubleBuffered 60 FPS kèm bảng nổi <code>[C]</code>, <code>[V]</code>, <code>Chest</code>) ↔ <code>Paused</code> (<code>[Esc]</code>) → <code>Victory / GameOver</code> (nhập tên lưu điểm Global + <code>Play Again / Menu</code>) → <code>HighScores</code> (<code>FrmHighScoresDialog</code> lọc 40 bảng); hỗ trợ bật/tắt <strong>Toàn màn hình (<code>F11</code>)</strong> liền mạch trên mọi màn hình qua <code>WindowFullscreenController</code>.</p>
 
   <div class="two-col">
     <div class="col-card">
@@ -1631,7 +1632,7 @@ if (IsDoorStructure(border)) { _countedDoors.Add(next); continue; } // HashSet k
   <div class="diagram-box">
     <svg width="100%" viewBox="0 0 760 116" xmlns="http://www.w3.org/2000/svg" style="max-height:110px;">
       <rect x="10" y="12" width="212" height="90" rx="5" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.4"/>
-      <text x="116" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#581c87">LAYER 1 · MiniNecesse.App (25 file)</text>
+      <text x="116" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#581c87">LAYER 1 · MiniNecesse.App (26 file)</text>
       <text x="116" y="43" text-anchor="middle" font-size="8" fill="#334155">net8.0-windows (WinForms + GDI+)</text>
       <text x="20" y="59" font-size="7.8" fill="#1e293b">• 4 Forms, 6 Views, TopDownRenderer</text>
       <text x="20" y="72" font-size="7.8" fill="#1e293b">• WinFormsInputAdapter, WaveOutAudio</text>
@@ -1849,7 +1850,7 @@ public sealed class FirebaseHighScoreRepository : IOnlineHighScoreRepository, ID
 </div>
 
 <h4 class="sub-heading">7.1 Kết luận Tổng quan</h4>
-<p>Đồ án <strong>MiniNecesse (v2026 — v1.2.0)</strong> đã hoàn thành đầy đủ cả về chiều sâu gameplay lẫn chuẩn mực kỹ thuật lập trình hướng đối tượng của học phần <strong>MI4090</strong>: toàn bộ <strong>20/20 đầu mục</strong> trong Phiếu Checklist Tự Đánh Giá đều có minh chứng kiểm chứng trực tiếp trên mã nguồn. Kiến trúc 3 tầng tách rời <strong>140 file C# thuần</strong> tại <code>MiniNecesse.Core</code> khỏi WinForms giúp đạt <strong>0% phụ thuộc UI/HTTP</strong> trong tầng nghiệp vụ, đồng thời cho phép kiểm thử tự động <strong>76/76 xUnit tests PASS</strong> trên dòng lệnh. Ở tầng trình diễn, chiến dịch kiểm toán và tối ưu hóa dựa trên profiling thực tế đã triệt tiêu 100% rò rỉ handle GDI+/USER, giảm thời gian khung hình ban đêm xuống dưới ngưỡng <strong>16.67 ms</strong> (P95 <code>12.58 ms</code>, <code>0.0 B/frame</code> trong Paint) và bổ sung thành công Bảng xếp hạng Toàn cầu dùng chung qua Firebase Realtime Database kèm cơ chế hàng đợi offline.</p>
+<p>Đồ án <strong>MiniNecesse (v2026 — v1.3.0)</strong> đã hoàn thành đầy đủ cả về chiều sâu gameplay lẫn chuẩn mực kỹ thuật lập trình hướng đối tượng của học phần <strong>MI4090</strong>: toàn bộ <strong>20/20 đầu mục</strong> trong Phiếu Checklist Tự Đánh Giá đều có minh chứng kiểm chứng trực tiếp trên mã nguồn. Kiến trúc 3 tầng tách rời <strong>140 file C# thuần</strong> tại <code>MiniNecesse.Core</code> khỏi WinForms giúp đạt <strong>0% phụ thuộc UI/HTTP</strong> trong tầng nghiệp vụ, đồng thời cho phép kiểm thử tự động <strong>76/76 xUnit tests PASS</strong> trên dòng lệnh. Ở tầng trình diễn, chiến dịch kiểm toán và tối ưu hóa dựa trên profiling thực tế đã triệt tiêu 100% rò rỉ handle GDI+/USER, giảm thời gian khung hình ban đêm xuống dưới ngưỡng <strong>16.67 ms</strong> (P95 <code>12.58 ms</code>, <code>0.0 B/frame</code> trong Paint) và bổ sung thành công Bảng xếp hạng Toàn cầu dùng chung qua Firebase Realtime Database kèm hàng đợi offline và chế độ toàn màn hình <code>F11</code>.</p>
 
 <h4 class="sub-heading">7.2 Đánh giá Trung thực Các Hạn chế Hiện tại</h4>
 <ul class="compact">

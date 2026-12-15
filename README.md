@@ -35,7 +35,7 @@
 ```text
 MiniNecesse_LVT_v2026.sln
 ├── src/
-│   ├── MiniNecesse.Core/          # [LAYER 2] 138 files C# thuần (0% tham chiếu System.Drawing / WinForms)
+│   ├── MiniNecesse.Core/          # [LAYER 2] 140 files C# thuần (0% tham chiếu System.Drawing / WinForms)
 │   │   ├── Math/                  # Vector2D, RectF (readonly struct)
 │   │   ├── Enums/                 # GameState, GameMode, Difficulty, WeatherType, TileType, ItemCategory, ArmorSlot, SettlerProfession/State...
 │   │   ├── Exceptions/            # InvalidLevelDataException, SaveCorruptedException, InsufficientMaterialException
@@ -59,8 +59,8 @@ MiniNecesse_LVT_v2026.sln
 │   │   ├── LeaderboardConfig.cs   # Nạp & chuẩn hóa cấu hình URL Firebase Realtime Database
 │   │   ├── JsonHighScoreRepository.cs     # Cache cục bộ Top 10 theo 40 bucket Mode×Difficulty×Map (thread-safe & chịu lỗi JSON)
 │   │   └── FirebaseHighScoreRepository.cs # GoF Decorator đồng bộ bảng xếp hạng dùng chung toàn cầu + hàng đợi offline auto-sync
-│   └── MiniNecesse.App/           # [LAYER 1] WinForms 2D Presentation (DoubleBuffered 60 FPS)
-│       ├── UI/                    # UiTheme, UiThemeResources (tập trung bảng màu/font/radius)
+│   └── MiniNecesse.App/           # [LAYER 1] 26 files C# WinForms 2D Presentation (DoubleBuffered 60 FPS)
+│       ├── UI/                    # UiTheme, UiThemeResources, WindowFullscreenController (tập trung bảng màu/font/radius & F11 toàn màn hình)
 │       ├── Input/                 # WinFormsInputAdapter (IInputProvider), KeyBindingConfig
 │       ├── Audio/                 # AudioManager, WaveOutAudioEngine, ProceduralSoundBank (Nhạc nền Day/Night/Boss & SFX từng công cụ qua Win32 winmm + hỗ trợ Assets/Audio/*.wav)
 │       ├── Rendering/             # RenderResourceCache, SpriteAtlasCache, ChunkTerrainCache, NightLightmapRenderer, VisualEffectsPool, TopDownRenderer (0 GC Paint)
@@ -91,7 +91,8 @@ MiniNecesse_LVT_v2026.sln
 | `V` | Bật / tắt bảng Khu định cư (kiểm tra nhà ở, tuyển & giao dịch Settler) |
 | `E` | Tương tác theo ngữ cảnh: Mở Rương gần nhất / Giao dịch Settler / Triệu hồi Boss |
 | `Esc` | Tạm dừng game (Tiếp tục / Lưu JSON / Tải JSON / Cài đặt / Về Menu) hoặc đóng bảng |
-| Bảng xếp hạng (`FrmHighScoresDialog`) | `↑ / ↓ / Tab` đổi Chế độ, `← / →` đổi Độ khó, `1–5` đổi 5 Map, `Esc` đóng |
+| `F11` | Bật / tắt **Toàn màn hình (Borderless Fullscreen)** trên Menu, Gameplay & BXH (tùy chỉnh trong `Settings` / `keybindings.json`) |
+| Bảng xếp hạng (`FrmHighScoresDialog`) | `↑ / ↓ / Tab` đổi Chế độ, `← / →` đổi Độ khó, `1–5` đổi 5 Map, `F5` làm mới, `F11` Fullscreen, `Esc` đóng |
 
 ---
 
