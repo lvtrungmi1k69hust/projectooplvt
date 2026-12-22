@@ -100,6 +100,7 @@ public sealed class FrmMainMenu : Form
         _menuContainer.Controls.Add(new Label
         {
             Text = "2D Survival  •  Campaign & Endless (5 Maps)  •  Bosses",
+            UseMnemonic = false,
             Location = new Point(16, 68),
             Size = new Size(528, 24),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -185,9 +186,10 @@ public sealed class FrmMainMenu : Form
         _lblModeHint = new Label
         {
             Text = "5 Campaign Islands (3–5 days each) with unique Waves & Auto-Boss.",
-            Location = new Point(96, 238),
-            Size = new Size(368, 46),
-            Font = CreateOwnedFont(UiTheme.FontFamily, 8.8f, FontStyle.Italic),
+            UseMnemonic = false,
+            Location = new Point(96, 234),
+            Size = new Size(368, 62),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.4f, FontStyle.Italic),
             ForeColor = UiTheme.TextMuted
         };
         _menuContainer.Controls.Add(_lblModeHint);
@@ -236,10 +238,11 @@ public sealed class FrmMainMenu : Form
 
         _lblStatus = new Label
         {
-            Location = new Point(20, 580),
-            Size = new Size(520, 52),
+            UseMnemonic = false,
+            Location = new Point(12, 574),
+            Size = new Size(536, 64),
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = CreateOwnedFont(UiTheme.FontFamily, 8.8f),
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.2f),
             ForeColor = UiTheme.TextMuted
         };
 
@@ -466,7 +469,7 @@ public sealed class FrmMainMenu : Form
         string lbMode = _highScoreRepository is IOnlineHighScoreRepository online && online.IsOnlineConfigured
             ? "Global Online"
             : "Local Only";
-        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel})  |  Difficulty: {SelectedDifficulty}\nView: {_settings.ViewDistanceChunks} ch  |  Leaderboard: {lbMode}  |  Save Slot 1: {(hasSave ? "Available" : "Empty")}  |  [{_settings.KeyBindings.ToggleFullscreen}] Full";
+        _lblStatus.Text = $"Mode: {SelectedMode} ({mapLabel}) | Difficulty: {SelectedDifficulty} | View: {_settings.ViewDistanceChunks} ch\nLeaderboard: {lbMode} | Save Slot 1: {(hasSave ? "Available" : "Empty")} | [{_settings.KeyBindings.ToggleFullscreen}] Full";
     }
 
     private void HandleNewGameClick(object? sender, EventArgs e)
@@ -595,12 +598,13 @@ public sealed class FrmMainMenu : Form
         return new Button
         {
             Text = text,
+            UseMnemonic = false,
             Location = new Point(96, topY),
             Size = new Size(368, 42),
             FlatStyle = FlatStyle.Flat,
             BackColor = backColor,
             ForeColor = Color.White,
-            Font = CreateOwnedFont("Segoe UI", 10f, FontStyle.Bold),
+            Font = CreateOwnedFont("Segoe UI", 9.2f, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
     }

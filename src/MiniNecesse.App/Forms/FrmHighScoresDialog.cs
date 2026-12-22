@@ -175,10 +175,11 @@ public sealed class FrmHighScoresDialog : Form
 
         _lblKeyboardHint = new Label
         {
-            Text = $"[← / →] Difficulty   •   [↑ / ↓ / Tab] Mode   •   [1–5] Map   •   [F5] Refresh   •   [{_fullscreenKey}] Full   •   [Esc] Close",
+            Text = $"[←/→] Diff • [↑/↓/Tab] Mode • [1–5] Map • [F5] Refresh • [{_fullscreenKey}] Full • [Esc] Close",
+            UseMnemonic = false,
             AutoSize = false,
-            Height = 24,
-            Font = CreateOwnedFont(UiTheme.FontFamily, 8.75f),
+            Height = 32,
+            Font = CreateOwnedFont(UiTheme.FontFamily, 8.0f),
             ForeColor = UiTheme.TextMuted,
             BackColor = UiTheme.BackgroundPrimary,
             TextAlign = ContentAlignment.MiddleLeft
@@ -440,7 +441,7 @@ public sealed class FrmHighScoresDialog : Form
         int footerTop = pad + contentH - 36;
         _btnClose.SetBounds(pad + contentW - _btnClose.Width, footerTop, _btnClose.Width, 34);
         _btnRefresh.SetBounds(_btnClose.Left - 10 - _btnRefresh.Width, footerTop, _btnRefresh.Width, 34);
-        _lblKeyboardHint.SetBounds(pad, footerTop + 5, Math.Max(120, _btnRefresh.Left - pad - 12), 24);
+        _lblKeyboardHint.SetBounds(pad, footerTop + 1, Math.Max(120, _btnRefresh.Left - pad - 10), 32);
 
         int canvasTop = _mapTabs.Bottom + UiTheme.SectionGap;
         int canvasHeight = Math.Max(180, footerTop - canvasTop - UiTheme.SectionGap);

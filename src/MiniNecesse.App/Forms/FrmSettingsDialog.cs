@@ -53,7 +53,7 @@ public sealed class FrmSettingsDialog : Form
         _onlineHighScoreRepository = onlineHighScoreRepository;
 
         Text = "Settings — MiniNecesse";
-        ClientSize = new Size(512, 504);
+        ClientSize = new Size(564, 536);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -68,8 +68,8 @@ public sealed class FrmSettingsDialog : Form
         Controls.Add(CreateLabel("Player Name:", 24, 64));
         _txtPlayerName = new TextBox
         {
-            Location = new Point(176, 60),
-            Size = new Size(306, 28),
+            Location = new Point(218, 60),
+            Size = new Size(322, 28),
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary,
             MaxLength = 32,
@@ -80,8 +80,8 @@ public sealed class FrmSettingsDialog : Form
         Controls.Add(CreateLabel("Difficulty:", 24, 104));
         _cmbDifficulty = new ComboBox
         {
-            Location = new Point(176, 100),
-            Size = new Size(306, 28),
+            Location = new Point(218, 100),
+            Size = new Size(322, 28),
             DropDownStyle = ComboBoxStyle.DropDownList,
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary
@@ -104,7 +104,7 @@ public sealed class FrmSettingsDialog : Form
         _chkFullscreen = new CheckBox
         {
             Text = $"Fullscreen ({_settings.KeyBindings.ToggleFullscreen})",
-            Location = new Point(176, 144),
+            Location = new Point(218, 144),
             AutoSize = true,
             Checked = _settings.IsFullscreen
         };
@@ -113,22 +113,22 @@ public sealed class FrmSettingsDialog : Form
         Controls.Add(CreateLabel("Volume:", 24, 184));
         _trkVolume = new TrackBar
         {
-            Location = new Point(172, 178),
-            Size = new Size(240, 42),
+            Location = new Point(214, 178),
+            Size = new Size(256, 42),
             Minimum = 0,
             Maximum = 100,
             TickFrequency = 10,
             Value = Math.Clamp(_settings.Volume, 0, 100)
         };
-        _lblVolumeValue = CreateLabel($"{_trkVolume.Value}%", 420, 184);
+        _lblVolumeValue = CreateLabel($"{_trkVolume.Value}%", 478, 184);
         Controls.Add(_trkVolume);
         Controls.Add(_lblVolumeValue);
 
         Controls.Add(CreateLabel("View Distance:", 24, 234));
         _trkViewDistance = new TrackBar
         {
-            Location = new Point(172, 228),
-            Size = new Size(202, 42),
+            Location = new Point(214, 228),
+            Size = new Size(210, 42),
             Minimum = ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
             Maximum = ChunkManager.DEFAULT_MAX_VIEW_DISTANCE,
             TickFrequency = 1,
@@ -137,25 +137,26 @@ public sealed class FrmSettingsDialog : Form
                 ChunkManager.DEFAULT_MIN_VIEW_DISTANCE,
                 ChunkManager.DEFAULT_MAX_VIEW_DISTANCE)
         };
-        _lblViewDistanceValue = CreateLabel(FormatViewDistanceLabel(_trkViewDistance.Value), 380, 234, 9.2f, FontStyle.Bold, Color.FromArgb(118, 230, 146));
+        _lblViewDistanceValue = CreateLabel(FormatViewDistanceLabel(_trkViewDistance.Value), 430, 234, 9.2f, FontStyle.Bold, Color.FromArgb(118, 230, 146));
         Controls.Add(_trkViewDistance);
         Controls.Add(_lblViewDistanceValue);
 
         var lblViewHint = new Label
         {
             Text = "Chunk view radius: lower = higher FPS, higher = wider loaded area",
+            UseMnemonic = false,
             Location = new Point(24, 274),
-            Size = new Size(462, 22),
+            Size = new Size(516, 26),
             ForeColor = Color.FromArgb(156, 174, 198),
-            Font = CreateOwnedFont("Segoe UI", 8.5f, FontStyle.Italic)
+            Font = CreateOwnedFont("Segoe UI", 8.2f, FontStyle.Italic)
         };
         Controls.Add(lblViewHint);
 
-        Controls.Add(CreateLabel("Online Leaderboard:", 24, 308));
+        Controls.Add(CreateLabel("Online Leaderboard:", 24, 310));
         _txtLeaderboardUrl = new TextBox
         {
-            Location = new Point(176, 304),
-            Size = new Size(234, 28),
+            Location = new Point(218, 306),
+            Size = new Size(248, 28),
             BackColor = UiTheme.SurfaceInput,
             ForeColor = UiTheme.TextPrimary,
             PlaceholderText = "https://your-project-default-rtdb.firebasedatabase.app",
@@ -166,8 +167,8 @@ public sealed class FrmSettingsDialog : Form
         _btnTestLeaderboard = new Button
         {
             Text = "Test",
-            Location = new Point(418, 303),
-            Size = new Size(64, 29),
+            Location = new Point(474, 305),
+            Size = new Size(66, 29),
             FlatStyle = FlatStyle.Flat,
             BackColor = UiTheme.AccentBlue,
             ForeColor = Color.White,
@@ -181,10 +182,11 @@ public sealed class FrmSettingsDialog : Form
         _lblLeaderboardStatus = new Label
         {
             Text = ResolveInitialLeaderboardStatusText(),
-            Location = new Point(24, 340),
-            Size = new Size(462, 36),
+            UseMnemonic = false,
+            Location = new Point(24, 344),
+            Size = new Size(516, 48),
             ForeColor = ResolveInitialLeaderboardStatusColor(),
-            Font = CreateOwnedFont("Segoe UI", 8.5f)
+            Font = CreateOwnedFont("Segoe UI", 8.4f)
         };
         Controls.Add(_lblLeaderboardStatus);
 
@@ -194,15 +196,16 @@ public sealed class FrmSettingsDialog : Form
         var lblControls = new Label
         {
             Text = keysText,
-            Location = new Point(24, 386),
-            Size = new Size(462, 48),
+            UseMnemonic = false,
+            Location = new Point(24, 400),
+            Size = new Size(516, 56),
             ForeColor = Color.FromArgb(170, 182, 200),
-            Font = CreateOwnedFont("Segoe UI", 8.5f)
+            Font = CreateOwnedFont("Segoe UI", 8.4f)
         };
         Controls.Add(lblControls);
 
-        _btnSave = CreateButton("Save", new Point(288, 448), UiTheme.AccentGreen);
-        _btnCancel = CreateButton("Cancel", new Point(390, 448), UiTheme.ButtonNeutral);
+        _btnSave = CreateButton("Save", new Point(346, 476), UiTheme.AccentGreen);
+        _btnCancel = CreateButton("Cancel", new Point(448, 476), UiTheme.ButtonNeutral);
         Controls.Add(_btnSave);
         Controls.Add(_btnCancel);
 
@@ -407,6 +410,7 @@ public sealed class FrmSettingsDialog : Form
         return new Label
         {
             Text = text,
+            UseMnemonic = false,
             Location = new Point(x, y),
             AutoSize = true,
             Font = CreateOwnedFont("Segoe UI", size, style),
@@ -419,6 +423,7 @@ public sealed class FrmSettingsDialog : Form
         return new Button
         {
             Text = text,
+            UseMnemonic = false,
             Location = location,
             Size = new Size(92, 34),
             FlatStyle = FlatStyle.Flat,
